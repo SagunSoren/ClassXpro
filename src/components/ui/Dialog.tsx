@@ -1,0 +1,78 @@
+import { useEffect, useId, useRef, type FormEvent, type ReactNode } from 'react'
+
+type DialogProps = {
+  open: boolean
+  title: string
+  /** Called on Esc, backdrop click, and the close button. */
+  onClose: () => void
+  /** Shown before the title, e.g. a warning icon. */
+  icon?: ReactNode
+  /** Show the ✕ button in the header. */
+  showClose?: boolean
+  children: ReactNode
+  /** Buttons for the grey footer, right-aligned. */
+  footer: ReactNode
+  /** Wraps body + footer in a <form>, so Enter submits and a submit button works. */
+  onSubmit?: (event: FormEvent<HTMLFormElement>) => void
+}
+
+/** Modal built on the native <dialog> (focus trap + Esc for free). */
+export function Dialog({ open, title, onClose, icon, showClose = true, children, footer, onSubmit }: DialogProps) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const titleId = useId()
+
+  useEffect(() => {
+    const dialog = ref.current
+    if (!dialog) return
+    if (open && !dialog.open) dialog.showModal()
+    if (!open && dialog.open) dialog.close()
+  }, [open])
+
+  const content = (
+    <>
+      <div className="px-7 py-6 text-body leading-6.5">{children}</div>
+      <div className="flex justify-end gap-3 border-t border-line bg-subtle px-7 py-4">{footer}</div>
+    </>
+  )
+
+  return (
+    <dialog
+      ref={ref}
+      aria-labelledby={titleId}
+      onCancel={(e) => {
+        e.preventDefault() // Esc: let the parent decide, keeping `open` in sync
+        onClose()
+      }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose() // click on the backdrop
+      }}
+      className="m-auto w-[calc(100%-2rem)] max-w-150 overflow-hidden rounded-card bg-surface p-0 text-copy shadow-modal backdrop:bg-overlay"
+    >
+      <div className="flex items-center gap-4 border-b border-line py-5 pr-5 pl-7">
+        {icon}
+        <h2 id={titleId} className="flex-1 text-heading font-semibold text-ink">
+          {title}
+        </h2>
+        {showClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="flex size-8 shrink-0 items-center justify-center rounded-control text-ink hover:bg-segment focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+          </button>
+        )}
+      </div>
+      {onSubmit ? (
+        <form noValidate onSubmit={onSubmit}>
+          {content}
+        </form>
+      ) : (
+        content
+      )}
+    </dialog>
+  )
+}

@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+/*
+ * SchoolxPro design tokens.
+ * The Figma file has no variables or styles, so these values were taken from
+ * what the screens actually use (frequency counts across ~2,400 layers).
+ */
+@theme {
+  /* Typography — every screen uses Inter */
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand */
+  --color-primary: #1b5bc4; /* primary buttons, active nav, links */
+  --color-primary-50: #edf4ff; /* outline-button fill, selected rows */
+  --color-primary-100: #e7f0ff;
+  --color-link: #2563eb; /* "Forgot password?", "All Schools" */
+
+  /* Sidebar */
+  --color-sidebar: #0f172b;
+  --color-sidebar-text: #e1f2ff;
+
+  /* Surfaces */
+  --color-surface: #ffffff; /* cards, header, inputs */
+  --color-canvas: #f8fafc; /* app background */
+  --color-subtle: #f7f9fc; /* table header, modal footer */
+  --color-segment: #f1f5f9; /* segmented-control track */
+  --color-overlay: rgb(0 0 0 / 0.5); /* modal backdrop */
+
+  /* Text */
+  --color-ink: #000000; /* page titles, stat numbers */
+  --color-ink-strong: #18243b; /* table primary cells */
+  --color-copy: #464646; /* default body text */
+  --color-secondary: #475570; /* descriptions */
+  --color-secondary-light: #556582;
+  --color-muted: #999999; /* placeholders, header email */
+
+  /* Borders */
+  --color-line: rgb(153 153 153 / 0.6); /* inputs, cards, table rows */
+  --color-line-strong: #999999;
+  --color-line-subtle: rgb(0 0 0 / 0.25);
+  --color-divider: #d9e1ed;
+
+  /* Status: success (Active) */
+  --color-success: #008020;
+  --color-success-bg: #edfff1;
+  --color-success-border: #13a100;
+
+  /* Status: danger (Inactive, Deactivate, errors) */
+  --color-danger: #af0303;
+  --color-danger-solid: #a11804; /* "Deactivate School" button */
+  --color-danger-bg: #ffeded;
+  --color-danger-bg-subtle: #fff3f3;
+  --color-danger-alert: rgb(255 0 0 / 0.04); /* inline error alert fill */
+  --color-danger-alert-line: rgb(255 0 0 / 0.25);
+
+  /* Status: warning */
+  --color-warning: #a17b00;
+  --color-warning-bg: #fff7d5;
+
+  /* Status: info */
+  --color-info: #2949ae;
+  --color-info-bg: #eff3ff;
+
+  /* Status: teal */
+  --color-teal: #086259;
+  --color-teal-bg: #eaf7f3;
+
+  /* Type scale (size + line-height). Weights stay as font-* utilities. */
+  --text-display: 30px; /* stat-card numbers (bold) */
+  --text-display--line-height: 36px;
+  --text-title: 24px; /* page titles (semibold) */
+  --text-title--line-height: 32px;
+  --text-heading: 20px; /* modal titles (semibold) */
+  --text-heading--line-height: 28px;
+  --text-subheading: 16px; /* card/section titles (semibold) */
+  --text-subheading--line-height: 24px;
+  --text-label: 15px; /* nav items, button labels (semibold) */
+  --text-label--line-height: 20px;
+  --text-body: 14px; /* default (medium/regular) */
+  --text-body--line-height: 20px;
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 20px;
+  --text-caption: 12px; /* table headers, sub-lines, field hints */
+  --text-caption--line-height: 16px;
+  --text-badge: 11px; /* status badges (bold) */
+  --text-badge--line-height: 14px;
+  --text-micro: 10px;
+  --text-micro--line-height: 16px;
+
+  --tracking-label: 0.04em; /* table column headers */
+
+  /* Radius — 6px is the dominant control radius */
+  --radius-control: 6px; /* buttons, inputs, badges, nav items */
+  --radius-card: 8px; /* cards, tables */
+  --radius-panel: 12px; /* sign-in panel, modal */
+
+  /* Elevation */
+  --shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px 0 rgb(0 0 0 / 0.1);
+  --shadow-modal: 0 4px 4px 0 rgb(0 0 0 / 0.25);
+  /* Layout */
+  --spacing-header: 56px;
+  --spacing-sidebar: 256px;
+  --spacing-nav-item: 40px;
+  --spacing-control: 38px; /* inputs, secondary buttons */
+  --spacing-control-lg: 42px; /* primary page-action buttons */
+  --spacing-page-x: 48px;
+  --spacing-page-y: 32px;
+  --container-content: 1100px;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-body text-copy antialiased;
+  }
+}

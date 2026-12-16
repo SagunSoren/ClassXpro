@@ -1,0 +1,37 @@
+import type { ButtonHTMLAttributes } from 'react'
+
+type ButtonVariant = 'primary' | 'secondary' | 'soft' | 'danger' | 'danger-soft' | 'success-soft'
+type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'lg-caption'
+
+const variants: Record<ButtonVariant, string> = {
+  primary: 'bg-primary text-white hover:bg-primary/90',
+  secondary: 'border border-line bg-surface text-copy hover:bg-subtle',
+  soft: 'border border-info bg-primary/5 text-primary hover:bg-primary/10',
+  danger: 'bg-danger-solid text-white hover:bg-danger-solid/90',
+  'danger-soft': 'border border-danger bg-danger-bg text-danger hover:bg-danger-bg/70',
+  'success-soft': 'border border-success-border bg-success-bg text-success hover:bg-success-bg/70',
+}
+
+// Pick a size rather than overriding padding/text with className: two Tailwind
+// utilities for the same property don't reliably resolve by class order.
+const sizes: Record<ButtonSize, string> = {
+  xs: 'h-8.5 gap-1.5 px-3 text-caption', // inline actions, e.g. "Upload logo"
+  sm: 'h-control gap-1 px-4 text-caption', // "Open →" row actions, Logout
+  md: 'h-10 gap-2 px-5.5 text-body', // auth form submit
+  lg: 'h-control-lg gap-2.5 px-4 text-body', // page-header actions
+  'lg-caption': 'h-control-lg gap-1.5 px-5 text-caption', // dialog and form footers
+}
+
+/** Shared classes so links (e.g. router <Link>) can look like buttons. */
+export function buttonClasses({ variant = 'primary', size = 'md' }: { variant?: ButtonVariant; size?: ButtonSize } = {}) {
+  return `inline-flex shrink-0 items-center justify-center rounded-control font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60 ${variants[variant]} ${sizes[size]}`
+}
+
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: ButtonVariant
+  size?: ButtonSize
+}
+
+export function Button({ variant, size, className = '', type = 'button', ...props }: ButtonProps) {
+  return <button type={type} className={`${buttonClasses({ variant, size })} ${className}`} {...props} />
+}
