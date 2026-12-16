@@ -2,7 +2,7 @@ import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { isPrincipalEmailTaken, useSchools } from '../../data/schoolStore'
 import { emailPattern, trimValues } from '../schools/SchoolFormParts'
-import { Button } from '../ui/Button'
+import { Button, actionRowClasses } from '../ui/Button'
 import { Select } from '../ui/Select'
 import { TextField } from '../ui/TextField'
 
@@ -77,7 +77,7 @@ export function PrincipalForm({ initialValues, withPassword, currentEmail, submi
     <form
       noValidate
       onSubmit={handleSubmit}
-      className="mt-7 w-full max-w-174 rounded-card border border-line bg-surface px-5 pt-6 pb-9"
+      className="mt-6 w-full max-w-174 rounded-card border border-line bg-surface px-4 pt-5 pb-6 sm:mt-7 sm:px-5 sm:pt-6 sm:pb-9"
     >
       <div className="flex flex-col gap-5.5">
         <Select
@@ -110,7 +110,7 @@ export function PrincipalForm({ initialValues, withPassword, currentEmail, submi
         )}
       </div>
 
-      <div className={`flex justify-end gap-3.75 ${withPassword ? 'mt-12.5' : 'mt-8'}`}>
+      <div className={`${actionRowClasses} ${withPassword ? 'mt-8 sm:mt-12.5' : 'mt-8'}`}>
         <Button variant="secondary" size="lg-caption" onClick={() => navigate(cancelTo)}>
           Cancel
         </Button>

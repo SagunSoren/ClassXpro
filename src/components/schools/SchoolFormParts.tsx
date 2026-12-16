@@ -132,7 +132,7 @@ export function LogoPicker({ upload }: { upload: ReturnType<typeof useLogoUpload
   const { logo, error, onFileChange } = upload
 
   return (
-    <div className="flex items-center justify-between gap-4 rounded-card border border-line bg-subtle px-4.5 py-4">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-subtle px-4 py-4 sm:gap-4 sm:px-4.5">
       <div className="flex min-w-0 items-center gap-3">
         <img
           src={logo ?? schoolLogo}

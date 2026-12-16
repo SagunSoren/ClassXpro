@@ -11,7 +11,7 @@ import {
   type SchoolInfoValues,
 } from '../components/schools/SchoolFormParts'
 import { BackLink } from '../components/ui/BackLink'
-import { Button } from '../components/ui/Button'
+import { Button, actionRowClasses } from '../components/ui/Button'
 import { updateSchool, useSchool } from '../data/schoolStore'
 import type { School } from '../data/schools'
 
@@ -97,7 +97,7 @@ function EditSchoolForm({ school }: { school: School }) {
       <form
         noValidate
         onSubmit={handleSubmit}
-        className="mt-7 w-full max-w-185 rounded-card border border-line bg-surface px-5.5 pt-5 pb-6"
+        className="mt-6 w-full max-w-185 rounded-card border border-line bg-surface px-4 pt-5 pb-6 sm:mt-7 sm:px-5.5"
       >
         <FormSectionTitle>School Information</FormSectionTitle>
         <div className="mt-5.5">
@@ -107,7 +107,7 @@ function EditSchoolForm({ school }: { school: School }) {
           <SchoolInfoFields field={field} />
         </div>
 
-        <div className="mt-5.5 flex justify-end gap-2.5 border-t border-line pt-5.5">
+        <div className={`mt-5.5 border-t border-line pt-5.5 ${actionRowClasses}`}>
           <Button variant="secondary" size="lg-caption" onClick={() => navigate(detailsPath)}>
             Cancel
           </Button>

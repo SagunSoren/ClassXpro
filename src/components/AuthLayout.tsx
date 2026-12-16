@@ -5,9 +5,9 @@ import logo from '../assets/classxpro-logo.png'
 export function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <main className="flex min-h-screen items-center justify-center p-4">
-      <div className="flex min-h-[466px] w-full max-w-[896px] overflow-hidden rounded-panel border border-black/20 bg-surface shadow-card max-md:flex-col">
+      <div className="flex w-full max-w-[896px] md:min-h-[466px] overflow-hidden rounded-panel border border-black/20 bg-surface shadow-card max-md:flex-col">
         {/* Brand panel */}
-        <section className="bg-sidebar p-10 md:w-[374px] md:shrink-0 md:pt-[41px] md:pl-[41px]">
+        <section className="bg-sidebar p-6 sm:p-10 md:w-[374px] md:shrink-0 md:pt-[41px] md:pl-[41px]">
           <div className="flex h-15 w-[254px] max-w-full items-center rounded-card bg-surface p-[9px] shadow-card">
             <img src={logo} alt="ClassXpro" className="h-[42px] w-full object-contain" />
           </div>
@@ -21,7 +21,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         </section>
 
         {/* Content panel */}
-        <section className="flex flex-1 flex-col justify-center px-10 py-14">{children}</section>
+        <section className="flex flex-1 flex-col justify-center px-6 py-8 sm:px-10 sm:py-14">{children}</section>
       </div>
     </main>
   )

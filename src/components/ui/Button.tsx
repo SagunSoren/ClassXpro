@@ -27,6 +27,12 @@ export function buttonClasses({ variant = 'primary', size = 'md' }: { variant?: 
   return `inline-flex shrink-0 items-center justify-center rounded-control font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60 ${variants[variant]} ${sizes[size]}`
 }
 
+/**
+ * Button row at the bottom of a form or dialog: stacked full-width on phones with the
+ * main action on top (put it last in the markup), right-aligned in a row from `sm` up.
+ */
+export const actionRowClasses = 'flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end'
+
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant
   size?: ButtonSize

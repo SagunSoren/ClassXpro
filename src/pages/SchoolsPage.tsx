@@ -45,7 +45,7 @@ export function SchoolsPage() {
         }
       />
 
-      <div className="mt-6.75 flex flex-wrap items-center justify-between gap-4 rounded-card border border-line bg-surface py-[19px] pr-4.75 pl-6">
+      <div className="mt-6.75 flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface p-4 sm:gap-4 sm:py-4.75 sm:pr-4.75 sm:pl-6">
         <SearchInput
           label="Search schools"
           placeholder="Search by school name, code or contact"
@@ -58,12 +58,36 @@ export function SchoolsPage() {
           options={statusOptions}
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-          className="w-55"
+          className="w-full sm:w-55"
         />
       </div>
 
-      <section className="mt-9.25 overflow-hidden rounded-card border border-line bg-surface">
-        <div className="overflow-x-auto">
+      <section className="mt-6 overflow-hidden rounded-card border border-line bg-surface sm:mt-9.25">
+        {/* Phones: one card per school instead of a wide table. */}
+        <ul className="divide-y divide-line md:hidden">
+          {visibleSchools.map((school) => (
+            <li key={school.code} className="flex flex-col gap-3 p-4 text-caption text-copy">
+              <div className="flex items-start justify-between gap-3">
+                <SchoolIdentity name={school.name} logo={school.logo} detail={school.address} />
+                <StatusBadge status={school.status} />
+              </div>
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-1">
+                <dt className="text-muted">Code</dt>
+                <dd>{school.code}</dd>
+                <dt className="text-muted">Contact</dt>
+                <dd className="truncate">{school.contactPerson}</dd>
+                <dt className="text-muted">Phone</dt>
+                <dd>{school.phone}</dd>
+                <dt className="text-muted">Academic Year</dt>
+                <dd>{school.academicYear}</dd>
+              </dl>
+              <OpenSchoolLink code={school.code} name={school.name} />
+            </li>
+          ))}
+          {visibleSchools.length === 0 && <li className="p-6 text-center text-body text-muted">No schools match your search.</li>}
+        </ul>
+
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[1000px] table-fixed text-left text-caption text-copy">
             <colgroup>
               {/* School takes the spare width; the rest match the Figma column widths. */}

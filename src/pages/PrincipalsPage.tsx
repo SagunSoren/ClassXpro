@@ -40,7 +40,7 @@ export function PrincipalsPage() {
         }
       />
 
-      <div className="mt-6.75 flex flex-wrap items-center justify-between gap-4 rounded-card border border-line bg-surface py-4.75 pr-4.75 pl-6">
+      <div className="mt-6.75 flex flex-wrap items-center justify-between gap-4 rounded-card border border-line bg-surface p-4 sm:py-4.75 sm:pr-4.75 sm:pl-6">
         <SearchInput
           label="Search principals"
           placeholder="Search principal name or email..."
@@ -50,8 +50,47 @@ export function PrincipalsPage() {
         />
       </div>
 
-      <section className="mt-9.25 overflow-hidden rounded-card border border-line bg-surface">
-        <div className="overflow-x-auto">
+      <section className="mt-6 overflow-hidden rounded-card border border-line bg-surface sm:mt-9.25">
+        {/* Phones: one tappable card per principal instead of a wide table. */}
+        <ul className="divide-y divide-line md:hidden">
+          {visiblePrincipals.map((principal) => (
+            <li key={principal.email}>
+              <Link
+                to={`/principals/${encodeURIComponent(principal.email)}`}
+                aria-label={`View ${principal.name}`}
+                className="flex items-center gap-3 p-4 text-caption text-copy transition-colors active:bg-subtle"
+              >
+                <div className="flex min-w-0 flex-1 flex-col gap-2">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <span
+                        aria-hidden="true"
+                        className={`size-1.5 shrink-0 rounded-full ${principal.status === 'active' ? 'bg-success-border' : 'bg-danger-solid'}`}
+                      />
+                      <span className="truncate text-body font-semibold text-ink-strong">{principal.name}</span>
+                    </div>
+                    <StatusBadge status={principal.status} />
+                  </div>
+                  <p className="truncate">{principal.email}</p>
+                  <div className="flex items-center gap-2">
+                    <img
+                      src={principal.school.logo ?? schoolLogo}
+                      alt=""
+                      className="size-6 shrink-0 rounded-sm border border-line bg-surface object-contain"
+                    />
+                    <span className="truncate">{principal.school.name}</span>
+                  </div>
+                </div>
+                <img src={viewIcon} alt="" className="shrink-0" />
+              </Link>
+            </li>
+          ))}
+          {visiblePrincipals.length === 0 && (
+            <li className="p-6 text-center text-body text-muted">No principals match your search.</li>
+          )}
+        </ul>
+
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-200 table-fixed text-left text-caption text-copy">
             <colgroup>
               <col className="w-61" />

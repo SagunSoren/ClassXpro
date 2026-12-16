@@ -13,7 +13,7 @@ import {
   type SchoolInfoValues,
 } from '../components/schools/SchoolFormParts'
 import { BackLink } from '../components/ui/BackLink'
-import { Button } from '../components/ui/Button'
+import { Button, actionRowClasses } from '../components/ui/Button'
 import { TextField } from '../components/ui/TextField'
 import { addSchool, isPrincipalEmailTaken } from '../data/schoolStore'
 
@@ -107,7 +107,7 @@ export function AddSchoolPage() {
       <form
         noValidate
         onSubmit={handleSubmit}
-        className="mt-7 w-full max-w-185 rounded-card border border-line bg-surface px-5.5 pt-5 pb-5"
+        className="mt-6 w-full max-w-185 rounded-card border border-line bg-surface px-4 pt-5 pb-5 sm:mt-7 sm:px-5.5"
       >
         <FormSectionTitle>School Information</FormSectionTitle>
         <div className="mt-5.5">
@@ -136,7 +136,7 @@ export function AddSchoolPage() {
           />
         </div>
 
-        <div className="mt-5.5 flex justify-end gap-2.5">
+        <div className={`mt-5.5 ${actionRowClasses}`}>
           <Button variant="secondary" size="lg-caption" onClick={() => navigate('/schools')}>
             Cancel
           </Button>

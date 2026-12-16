@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type FormEvent, type ReactNode } from 'react'
+import { actionRowClasses } from './Button'
 
 type DialogProps = {
   open: boolean
@@ -30,8 +31,8 @@ export function Dialog({ open, title, onClose, icon, showClose = true, children,
 
   const content = (
     <>
-      <div className="px-7 py-6 text-body leading-6.5">{children}</div>
-      <div className="flex justify-end gap-3 border-t border-line bg-subtle px-7 py-4">{footer}</div>
+      <div className="px-5 py-5 text-body leading-6.5 sm:px-7 sm:py-6">{children}</div>
+      <div className={`border-t border-line bg-subtle px-5 py-4 sm:px-7 ${actionRowClasses}`}>{footer}</div>
     </>
   )
 
@@ -48,7 +49,7 @@ export function Dialog({ open, title, onClose, icon, showClose = true, children,
       }}
       className="m-auto w-[calc(100%-2rem)] max-w-150 overflow-hidden rounded-card bg-surface p-0 text-copy shadow-modal backdrop:bg-overlay"
     >
-      <div className="flex items-center gap-4 border-b border-line py-5 pr-5 pl-7">
+      <div className="flex items-center gap-3 border-b border-line py-4 pr-3 pl-5 sm:gap-4 sm:py-5 sm:pr-5 sm:pl-7">
         {icon}
         <h2 id={titleId} className="flex-1 text-heading font-semibold text-ink">
           {title}

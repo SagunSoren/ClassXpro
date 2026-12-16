@@ -33,7 +33,7 @@ export function DashboardPage() {
         }
       />
 
-      <div className="mt-6 grid grid-cols-2 gap-3.75 xl:grid-cols-4">
+      <div className="mt-6 grid gap-3.75 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Total Schools" value={schools.length} caption="Registered institutions" />
         <StatCard label="Active Schools" value={activeCount} valueClassName="text-success" caption="Operational & accessible" />
         <StatCard
@@ -55,8 +55,8 @@ export function DashboardPage() {
       </div>
 
       <section className="mt-6 overflow-hidden rounded-card border border-line bg-surface">
-        <div className="flex items-center justify-between gap-4 border-b border-line py-4 pr-5 pl-6">
-          <div>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line py-4 pr-4 pl-4 sm:pr-5 sm:pl-6">
+          <div className="min-w-0">
             <h2 className="text-subheading font-semibold text-ink">Registered Schools Overview</h2>
             <p className="mt-0.5 text-caption text-copy">
               Open any school to manage its classes, teachers, students, holidays, attendance, and reports.
@@ -70,7 +70,30 @@ export function DashboardPage() {
           </Link>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Phones: one card per school instead of a wide table. */}
+        <ul className="divide-y divide-line md:hidden">
+          {schools.map((school) => (
+            <li key={school.code} className="flex flex-col gap-3 p-4 text-caption text-copy">
+              <div className="flex items-start justify-between gap-3">
+                <SchoolIdentity name={school.name} logo={school.logo} detail={`${school.contactPerson} · ${school.email}`} />
+                <StatusBadge status={school.status} />
+              </div>
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-1">
+                <dt className="text-muted">Code</dt>
+                <dd>{school.code}</dd>
+                <dt className="text-muted">Academic Year</dt>
+                <dd>{school.academicYear}</dd>
+                <dt className="text-muted">Principals</dt>
+                <dd className="truncate">
+                  {school.principals.length} ({school.principals.map((p) => p.name).join(', ')})
+                </dd>
+              </dl>
+              <OpenSchoolLink code={school.code} name={school.name} />
+            </li>
+          ))}
+        </ul>
+
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[960px] table-fixed text-left text-caption text-copy">
             <colgroup>
               {/* School takes the spare width; the rest match the Figma column widths. */}
@@ -134,7 +157,7 @@ type StatCardProps = {
 
 function StatCard({ label, value, caption, valueClassName = 'text-ink', action }: StatCardProps) {
   return (
-    <div className="h-[122px] rounded-card border border-line bg-surface px-6 pt-5">
+    <div className="min-h-30.5 rounded-card border border-line bg-surface px-5 pt-5 pb-4 sm:px-6">
       <div className="flex items-center justify-between">
         <p className="text-caption font-medium text-copy">{label}</p>
         {action}

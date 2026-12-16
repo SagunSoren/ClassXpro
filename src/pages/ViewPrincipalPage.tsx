@@ -49,7 +49,7 @@ function PrincipalDetails({ principal, school }: NonNullable<ReturnType<typeof u
   return (
     <div className="max-w-174">
       {/* Header: name + actions, aligned to the card below */}
-      <div className="mt-5.5 flex flex-wrap items-center justify-between gap-4">
+      <div className="mt-5.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-7 sm:gap-y-4">
         <div className="relative min-w-0">
           <div className="flex items-center gap-3">
             <h1 className="truncate text-title font-semibold text-ink">{principal.name}</h1>
@@ -62,7 +62,7 @@ function PrincipalDetails({ principal, school }: NonNullable<ReturnType<typeof u
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-3">
+        <div className="grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto sm:flex-wrap">
           <Link to={`${basePath}/edit`} className={`${buttonClasses({ variant: 'secondary', size: 'lg' })} min-w-30.75`}>
             <span className="flex size-5 items-center justify-center">
               <img src={editIcon} alt="" />
@@ -72,7 +72,7 @@ function PrincipalDetails({ principal, school }: NonNullable<ReturnType<typeof u
           <Button variant="secondary" size="lg" className="min-w-30.75" onClick={() => setResettingPassword(true)}>
             Edit Password
           </Button>
-          <Button variant={isActive ? 'danger-soft' : 'success-soft'} size="lg" onClick={() => setConfirming(true)}>
+          <Button variant={isActive ? 'danger-soft' : 'success-soft'} size="lg" className="col-span-2" onClick={() => setConfirming(true)}>
             <span className="flex size-5 items-center justify-center">
               <img src={isActive ? powerDangerIcon : powerSuccessIcon} alt="" />
             </span>

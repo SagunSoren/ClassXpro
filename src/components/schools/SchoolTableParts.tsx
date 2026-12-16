@@ -6,7 +6,7 @@ import { buttonClasses } from '../ui/Button'
 /** Logo, school name and a small sub-line (contact or address). */
 export function SchoolIdentity({ name, detail, logo }: { name: string; detail: string; logo?: string }) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex min-w-0 items-center gap-3">
       <img
         src={logo ?? schoolLogo}
         alt=""
