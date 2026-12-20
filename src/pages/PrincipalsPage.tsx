@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import plusCircleIcon from '../assets/icons/plus-circle.svg'
-import viewIcon from '../assets/icons/view.svg'
 import schoolLogo from '../assets/school-logo-placeholder.png'
 import { AppShell, PageHeader } from '../components/layout/AppShell'
 import { buttonClasses } from '../components/ui/Button'
 import { SearchInput } from '../components/ui/SearchInput'
-import { StatusBadge } from '../components/ui/StatusBadge'
+import { StatusDot } from '../components/ui/StatusDot'
 import { useSchools } from '../data/schoolStore'
+import type { SchoolStatus } from '../data/schools'
 
 // Built from a screenshot while Figma's API limit was reached; spacing is
 // scaled from that image rather than read from the design file.
@@ -61,16 +61,7 @@ export function PrincipalsPage() {
                 className="flex items-center gap-3 p-4 text-caption text-copy transition-colors active:bg-subtle"
               >
                 <div className="flex min-w-0 flex-1 flex-col gap-2">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-1.5">
-                      <span
-                        aria-hidden="true"
-                        className={`size-1.5 shrink-0 rounded-full ${principal.status === 'active' ? 'bg-success-border' : 'bg-danger-solid'}`}
-                      />
-                      <span className="truncate text-body font-semibold text-ink-strong">{principal.name}</span>
-                    </div>
-                    <StatusBadge status={principal.status} />
-                  </div>
+                  <PrincipalName name={principal.name} status={principal.status} />
                   <p className="truncate">{principal.email}</p>
                   <div className="flex items-center gap-2">
                     <img
@@ -81,7 +72,10 @@ export function PrincipalsPage() {
                     <span className="truncate">{principal.school.name}</span>
                   </div>
                 </div>
-                <img src={viewIcon} alt="" className="shrink-0" />
+                {/* The whole card is the link; this just looks like the desktop button. */}
+                <span aria-hidden="true" className={buttonClasses({ variant: 'secondary', size: 'sm' })}>
+                  View profile
+                </span>
               </Link>
             </li>
           ))}
@@ -95,16 +89,14 @@ export function PrincipalsPage() {
             <colgroup>
               <col className="w-61" />
               <col className="w-62.5" />
-              <col className="w-63.25" />
               <col />
-              <col className="w-25" />
+              <col className="w-40" />
             </colgroup>
             <thead className="border-b-[0.5px] border-line bg-canvas">
               <tr className="h-9.75 font-semibold">
                 <th className="pl-6">Principal Name</th>
                 <th>Email (Login ID)</th>
                 <th>School</th>
-                <th>Status</th>
                 <th className="pr-4.75 text-right">Action</th>
               </tr>
             </thead>
@@ -112,13 +104,7 @@ export function PrincipalsPage() {
               {visiblePrincipals.map((principal) => (
                 <tr key={principal.email} className="h-16.5 border-b-[0.5px] border-line last:border-b-0">
                   <td className="pl-3.75">
-                    <div className="flex items-center gap-1">
-                      <span
-                        aria-hidden="true"
-                        className={`size-1.5 shrink-0 rounded-full ${principal.status === 'active' ? 'bg-success-border' : 'bg-danger-solid'}`}
-                      />
-                      <span className="truncate text-body font-semibold text-ink-strong">{principal.name}</span>
-                    </div>
+                    <PrincipalName name={principal.name} status={principal.status} />
                   </td>
                   <td className="truncate pr-4">{principal.email}</td>
                   <td>
@@ -131,24 +117,20 @@ export function PrincipalsPage() {
                       <span className="truncate">{principal.school.name}</span>
                     </div>
                   </td>
-                  <td>
-                    <StatusBadge status={principal.status} />
-                  </td>
-                  <td className="pr-3.75">
+                  <td className="pr-4.75 text-right">
                     <Link
                       to={`/principals/${encodeURIComponent(principal.email)}`}
-                      className="ml-auto flex size-8 items-center justify-center rounded-control transition-colors hover:bg-segment focus-visible:outline-2 focus-visible:outline-primary"
-                      aria-label={`View ${principal.name}`}
-                      title="View"
+                      className={buttonClasses({ variant: 'secondary', size: 'sm' })}
+                      aria-label={`View profile of ${principal.name}`}
                     >
-                      <img src={viewIcon} alt="" />
+                      View profile
                     </Link>
                   </td>
                 </tr>
               ))}
               {visiblePrincipals.length === 0 && (
                 <tr className="h-16.5">
-                  <td colSpan={5} className="text-center text-body text-muted">
+                  <td colSpan={4} className="text-center text-body text-muted">
                     No principals match your search.
                   </td>
                 </tr>
@@ -158,5 +140,14 @@ export function PrincipalsPage() {
         </div>
       </section>
     </AppShell>
+  )
+}
+
+function PrincipalName({ name, status }: { name: string; status: SchoolStatus }) {
+  return (
+    <div className="flex min-w-0 items-center gap-1.5">
+      <StatusDot status={status} />
+      <span className="truncate text-body font-semibold text-ink-strong">{name}</span>
+    </div>
   )
 }

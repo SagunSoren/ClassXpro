@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes } from 'react'
 
 type ButtonVariant = 'primary' | 'secondary' | 'soft' | 'danger' | 'danger-soft' | 'success-soft'
-type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'lg-caption'
+type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'lg-caption' | 'icon'
 
 const variants: Record<ButtonVariant, string> = {
   primary: 'bg-primary text-white hover:bg-primary/90',
@@ -20,6 +20,7 @@ const sizes: Record<ButtonSize, string> = {
   md: 'h-10 gap-2 px-5.5 text-body', // auth form submit
   lg: 'h-control-lg gap-2.5 px-4 text-body', // page-header actions
   'lg-caption': 'h-control-lg gap-1.5 px-5 text-caption', // dialog and form footers
+  icon: 'size-control', // square icon-only button; give it an aria-label
 }
 
 /** Shared classes so links (e.g. router <Link>) can look like buttons. */

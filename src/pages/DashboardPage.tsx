@@ -8,6 +8,7 @@ import { AppShell, PageHeader } from '../components/layout/AppShell'
 import { OpenSchoolLink, SchoolIdentity } from '../components/schools/SchoolTableParts'
 import { buttonClasses } from '../components/ui/Button'
 import { StatusBadge } from '../components/ui/StatusBadge'
+import { StatusDot } from '../components/ui/StatusDot'
 import { useSchools } from '../data/schoolStore'
 
 export function DashboardPage() {
@@ -33,7 +34,7 @@ export function DashboardPage() {
         }
       />
 
-      <div className="mt-6 grid gap-3.75 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-2 sm:gap-3.75 xl:grid-cols-4">
         <StatCard label="Total Schools" value={schools.length} caption="Registered institutions" />
         <StatCard label="Active Schools" value={activeCount} valueClassName="text-success" caption="Operational & accessible" />
         <StatCard
@@ -47,7 +48,8 @@ export function DashboardPage() {
           value={activeCount}
           caption={`Across ${schools.length} schools`}
           action={
-            <Link to="/principals" className="text-caption font-medium text-info hover:underline">
+            // Hidden on phones, where it would wrap under the label; the menu links there too.
+            <Link to="/principals" className="hidden text-caption font-medium text-info hover:underline sm:inline">
               Manage
             </Link>
           }
@@ -62,7 +64,7 @@ export function DashboardPage() {
               Open any school to manage its classes, teachers, students, holidays, attendance, and reports.
             </p>
           </div>
-          <Link to="/schools" className="flex shrink-0 items-center gap-0.5 text-body font-medium text-primary hover:underline">
+          <Link to="/schools" className="hidden shrink-0 items-center gap-0.5 md:flex text-body font-medium text-primary hover:underline">
             All Schools
             <span className="flex size-6 items-center justify-center">
               <img src={arrowRightIcon} alt="" className="rotate-90" />
@@ -70,25 +72,15 @@ export function DashboardPage() {
           </Link>
         </div>
 
-        {/* Phones: one card per school instead of a wide table. */}
-        <ul className="divide-y divide-line md:hidden">
+        {/* Phones: a compact list (status dot, school, Open) instead of the table. */}
+        <ul className="flex flex-col gap-3 px-3 py-4 md:hidden">
           {schools.map((school) => (
-            <li key={school.code} className="flex flex-col gap-3 p-4 text-caption text-copy">
-              <div className="flex items-start justify-between gap-3">
-                <SchoolIdentity name={school.name} logo={school.logo} detail={`${school.contactPerson} · ${school.email}`} />
-                <StatusBadge status={school.status} />
+            <li key={school.code} className="flex items-center gap-2">
+              <StatusDot status={school.status} />
+              <div className="min-w-0 flex-1">
+                <SchoolIdentity name={school.name} logo={school.logo} detail={school.address} />
               </div>
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-1">
-                <dt className="text-muted">Code</dt>
-                <dd>{school.code}</dd>
-                <dt className="text-muted">Academic Year</dt>
-                <dd>{school.academicYear}</dd>
-                <dt className="text-muted">Principals</dt>
-                <dd className="truncate">
-                  {school.principals.length} ({school.principals.map((p) => p.name).join(', ')})
-                </dd>
-              </dl>
-              <OpenSchoolLink code={school.code} name={school.name} />
+              <OpenSchoolLink code={school.code} name={school.name} size="xs" className="" />
             </li>
           ))}
         </ul>
@@ -157,8 +149,8 @@ type StatCardProps = {
 
 function StatCard({ label, value, caption, valueClassName = 'text-ink', action }: StatCardProps) {
   return (
-    <div className="min-h-30.5 rounded-card border border-line bg-surface px-5 pt-5 pb-4 sm:px-6">
-      <div className="flex items-center justify-between">
+    <div className="min-h-30.5 min-w-0 rounded-card border border-line bg-surface px-3.5 pt-4 pb-4 sm:px-6 sm:pt-5">
+      <div className="flex flex-wrap items-center justify-between gap-x-2">
         <p className="text-caption font-medium text-copy">{label}</p>
         {action}
       </div>

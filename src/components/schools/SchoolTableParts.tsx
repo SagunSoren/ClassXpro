@@ -20,12 +20,26 @@ export function SchoolIdentity({ name, detail, logo }: { name: string; detail: s
   )
 }
 
-/** "Open →" button that goes to a school's workspace. */
-export function OpenSchoolLink({ code, name }: { code: string; name: string }) {
+/** "Open →" button; goes to the school's page unless `to` says otherwise. */
+export function OpenSchoolLink({
+  code,
+  name,
+  to = `/schools/${code}`,
+  className = 'w-[85px]',
+  size = 'sm',
+}: {
+  code: string
+  name: string
+  to?: string
+  /** Width classes; defaults to the design's fixed 85px. */
+  className?: string
+  /** `xs` is the compact version used in phone lists. */
+  size?: 'xs' | 'sm'
+}) {
   return (
     <Link
-      to={`/schools/${code}`}
-      className={`${buttonClasses({ variant: 'soft', size: 'sm' })} w-[85px]`}
+      to={to}
+      className={`${buttonClasses({ variant: 'soft', size })} ${className}`}
       aria-label={`Open ${name}`}
     >
       Open
@@ -33,5 +47,20 @@ export function OpenSchoolLink({ code, name }: { code: string; name: string }) {
         <img src={arrowRightSmIcon} alt="" className="rotate-90" />
       </span>
     </Link>
+  )
+}
+
+/** Bin icon for Delete buttons; colour follows the button's text colour. */
+export function TrashIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path
+        d="M2.5 4h11M6.5 4V2.75h3V4M4 4l.6 8.6a1 1 0 0 0 1 .9h4.8a1 1 0 0 0 1-.9L12 4M6.75 6.75v4M9.25 6.75v4"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   )
 }

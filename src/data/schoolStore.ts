@@ -34,6 +34,11 @@ export function addSchool(school: School) {
   update([...state, school])
 }
 
+/** Removes the school and, with it, its principal accounts. */
+export function deleteSchool(code: string) {
+  update(state.filter((s) => s.code !== code))
+}
+
 /** Applies `changes` to the school currently saved under `code` (the code itself may change). */
 export function updateSchool(code: string, changes: Partial<School>) {
   update(state.map((s) => (s.code === code ? { ...s, ...changes } : s)))

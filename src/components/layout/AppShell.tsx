@@ -99,9 +99,17 @@ export function AppShell({ title, children }: AppShellProps) {
               </svg>
             )}
           </button>
-          <p className="truncate text-body tracking-label text-ink">
-            <span className="hidden font-semibold sm:inline">ClassXpro School ERP / </span>
-            <span className="font-semibold text-ink sm:font-normal sm:text-copy">{title}</span>
+          {/* Phones/tablets: the sidebar logo is hidden in the drawer, so show it here. */}
+          <Link
+            to="/dashboard"
+            aria-label="ClassXpro – go to Dashboard"
+            className="mr-2 ml-1 shrink-0 rounded-control [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-primary lg:hidden"
+          >
+            <img src={logo} alt="" className="h-5 w-auto" />
+          </Link>
+          <p className="truncate text-body tracking-label text-copy">
+            <span className="hidden font-semibold text-ink lg:inline">ClassXpro School ERP / </span>
+            {title}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
