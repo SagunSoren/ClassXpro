@@ -1,14 +1,25 @@
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router'
 import { AddPrincipalPage } from './pages/AddPrincipalPage'
 import { AddSchoolPage } from './pages/AddSchoolPage'
+import { ClassesPage } from './pages/ClassesPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
+import { AddStudentPage } from './pages/AddStudentPage'
+import { AddTeacherPage } from './pages/AddTeacherPage'
+import { AttendancePage } from './pages/AttendancePage'
+import { HolidaysPage } from './pages/HolidaysPage'
 import { EditPrincipalPage } from './pages/EditPrincipalPage'
 import { EditSchoolPage } from './pages/EditSchoolPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { PrincipalsPage } from './pages/PrincipalsPage'
+import { ReportsPage } from './pages/ReportsPage'
+import { SchoolSettingsPage } from './pages/SchoolSettingsPage'
 import { SchoolsPage } from './pages/SchoolsPage'
+import { SchoolSectionPage, SchoolWorkspacePage } from './pages/SchoolWorkspacePage'
 import { SignInPage } from './pages/SignInPage'
+import { StudentsPage } from './pages/StudentsPage'
+import { TeacherAssignmentsPage } from './pages/TeacherAssignmentsPage'
+import { TeachersPage } from './pages/TeachersPage'
 import { ViewPrincipalPage } from './pages/ViewPrincipalPage'
 import { ViewSchoolPage } from './pages/ViewSchoolPage'
 
@@ -33,9 +44,26 @@ function App() {
         <Route path="/principals/new" element={<AddPrincipalPage />} />
         <Route path="/principals/:email" element={<ViewPrincipalPage />} />
         <Route path="/principals/:email/edit" element={<EditPrincipalPage />} />
+        <Route path="/schools/:code/workspace" element={<SchoolWorkspacePage />} />
+        <Route path="/schools/:code/workspace/classes" element={<ClassesPage />} />
+        <Route path="/schools/:code/workspace/teachers" element={<TeachersPage />} />
+        <Route path="/schools/:code/workspace/students" element={<StudentsPage />} />
+        <Route path="/schools/:code/workspace/assignments" element={<TeacherAssignmentsPage />} />
+        <Route path="/schools/:code/workspace/holidays" element={<HolidaysPage />} />
+        <Route path="/schools/:code/workspace/attendance" element={<AttendancePage />} />
+        <Route path="/schools/:code/workspace/reports" element={<ReportsPage />} />
+        <Route path="/schools/:code/workspace/settings" element={<SchoolSettingsPage />} />
+        <Route path="/schools/:code/workspace/:section" element={<SchoolSectionPage />} />
 
         {/* Not built yet */}
-        <Route path="/schools/:code/workspace" element={<ComingSoonPage title="School Workspace" />} />
+        <Route path="/schools/:code/workspace/classes/:classId" element={<SchoolSectionPage title="View Class" />} />
+        <Route path="/schools/:code/workspace/teachers/new" element={<AddTeacherPage />} />
+        <Route path="/schools/:code/workspace/teachers/:teacherId" element={<SchoolSectionPage title="Manage Teacher" />} />
+        <Route path="/schools/:code/workspace/students/new" element={<AddStudentPage />} />
+        <Route path="/schools/:code/workspace/students/:studentId" element={<SchoolSectionPage title="Manage Student" />} />
+        <Route path="/schools/:code/workspace/holidays/:holidayId" element={<SchoolSectionPage title="Manage Holiday" />} />
+        <Route path="/schools/:code/workspace/attendance/teachers/:teacherId" element={<SchoolSectionPage title="Correct Teacher Check-In" />} />
+        <Route path="/schools/:code/workspace/attendance/:classId" element={<SchoolSectionPage title="View / Correct Attendance" />} />
         <Route path="/reports" element={<ComingSoonPage title="Attendance & Reports" />} />
         <Route path="/profile" element={<ComingSoonPage title="My Profile" />} />
         <Route path="/settings" element={<ComingSoonPage title="Account Settings" />} />

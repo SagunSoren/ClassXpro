@@ -4,6 +4,8 @@ import { actionRowClasses } from './Button'
 type DialogProps = {
   open: boolean
   title: string
+  /** Grey line under the title. */
+  description?: string
   /** Called on Esc, backdrop click, and the close button. */
   onClose: () => void
   /** Shown before the title, e.g. a warning icon. */
@@ -18,7 +20,7 @@ type DialogProps = {
 }
 
 /** Modal built on the native <dialog> (focus trap + Esc for free). */
-export function Dialog({ open, title, onClose, icon, showClose = true, children, footer, onSubmit }: DialogProps) {
+export function Dialog({ open, title, description, onClose, icon, showClose = true, children, footer, onSubmit }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
@@ -51,9 +53,12 @@ export function Dialog({ open, title, onClose, icon, showClose = true, children,
     >
       <div className="flex items-center gap-3 border-b border-line py-4 pr-3 pl-5 sm:gap-4 sm:py-5 sm:pr-5 sm:pl-7">
         {icon}
-        <h2 id={titleId} className="flex-1 text-heading font-semibold text-ink">
-          {title}
-        </h2>
+        <div className="flex-1">
+          <h2 id={titleId} className="text-heading font-semibold text-ink">
+            {title}
+          </h2>
+          {description && <p className="mt-1 text-caption text-muted">{description}</p>}
+        </div>
         {showClose && (
           <button
             type="button"

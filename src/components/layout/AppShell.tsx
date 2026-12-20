@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
 import { Link, NavLink } from 'react-router'
 import logo from '../../assets/classxpro-logo.png'
 import logoMark from '../../assets/classxpro-mark.png'
@@ -10,7 +10,7 @@ import navReportsIcon from '../../assets/icons/nav-reports.svg'
 import navSchoolIcon from '../../assets/icons/nav-school.svg'
 import navSettingsIcon from '../../assets/icons/nav-settings.svg'
 import { buttonClasses } from '../ui/Button'
-import { toggleSidebar, useIsDesktop, useSidebarCollapsed } from './sidebarState'
+import { toggleSidebar, useDrawerBehaviour, useIsDesktop, useSidebarCollapsed } from './sidebarState'
 
 // TODO: replace with the signed-in user once authentication exists.
 const currentUserEmail = 'admin@admin.com'
@@ -44,16 +44,8 @@ export function AppShell({ title, children }: AppShellProps) {
   // Collapsing is a desktop feature; the drawer always shows full labels.
   const rail = collapsed && isDesktop
 
-  useEffect(() => {
-    if (!drawerShown) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setDrawerOpen(false)
-    document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden' // don't scroll the page behind the drawer
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
-    }
-  }, [drawerShown])
+  const closeDrawer = useCallback(() => setDrawerOpen(false), [])
+  useDrawerBehaviour(drawerShown, closeDrawer)
 
   const toggleLabel = isDesktop
     ? collapsed
@@ -181,7 +173,7 @@ export function AppShell({ title, children }: AppShellProps) {
 
 type PageHeaderProps = {
   title: string
-  description: string
+  description?: ReactNode
   actions?: ReactNode
 }
 
@@ -190,9 +182,9 @@ export function PageHeader({ title, description, actions }: PageHeaderProps) {
     <div className="flex flex-wrap items-center justify-between gap-4">
       <div className="min-w-0">
         <h1 className="text-title font-semibold text-ink">{title}</h1>
-        <p className="mt-1 text-body text-copy">{description}</p>
+        {description && <p className="mt-1 text-body text-copy">{description}</p>}
       </div>
-      {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
+      {actions && <div className="flex w-full flex-wrap gap-3 sm:w-auto">{actions}</div>}
     </div>
   )
 }

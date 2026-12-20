@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 
 // Whether the sidebar is collapsed to an icon rail (desktop only). Shared by every
 // page (each page renders its own AppShell) and remembered in this browser.
@@ -47,4 +47,21 @@ function subscribeToDesktop(listener: () => void) {
 
 export function useIsDesktop() {
   return useSyncExternalStore(subscribeToDesktop, () => window.matchMedia(desktopQuery).matches)
+}
+
+/**
+ * While the phone/tablet menu drawer is open: Esc closes it and the page behind
+ * doesn't scroll. Shared by the super-admin and school layouts.
+ */
+export function useDrawerBehaviour(open: boolean, close: () => void) {
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close()
+    document.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+    }
+  }, [open, close])
 }

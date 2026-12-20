@@ -24,7 +24,8 @@ export function SchoolIdentity({ name, detail, logo }: { name: string; detail: s
 export function OpenSchoolLink({
   code,
   name,
-  to = `/schools/${code}`,
+  // Open = the school's administration workspace.
+  to = `/schools/${code}/workspace`,
   className = 'w-[85px]',
   size = 'sm',
 }: {
