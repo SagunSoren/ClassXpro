@@ -59,7 +59,7 @@ export function useRegister(
         const marks = dates.map((d, i): Mark => {
           const state = dayStates[i]
           if (state === 'closed') return 'H'
-          return state === 'taken' ? studentMark(s.id, d) : '-'
+          return state === 'taken' ? studentMark(cls.id, s.id, d) : '-'
         })
         const present = marks.filter((x) => x === 'P').length
         const taken = present + marks.filter((x) => x === 'A').length

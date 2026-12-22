@@ -34,7 +34,15 @@ export function CorrectAttendancePage() {
   const [lastChange, setLastChange] = useState('')
 
   const cls = classes.find((c) => c.id === classId)
-  const register = useRegister(cls, { classes, students, teachers, holidays, offDays }, month)
+  // For now every class shows a register: a class with no students yet borrows the
+  // sample list from the first class that has some. TODO: remove once real students exist.
+  const sample = cls && !students.some((s) => s.classId === cls.id)
+  const shown = sample
+    ? students
+        .filter((s) => s.classId === students[0]?.classId)
+        .map((s) => ({ ...s, classId: cls.id }))
+    : students
+  const register = useRegister(cls, { classes, students: shown, teachers, holidays, offDays }, month)
 
   if (!school) return <SchoolNotFound />
   const base = workspacePath(school.code, 'attendance')
