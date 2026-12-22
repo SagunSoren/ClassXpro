@@ -5,11 +5,11 @@ import schoolLogoPlaceholder from '../../assets/school-logo-placeholder.png'
 import arrowLeftIcon from '../../assets/icons/arrow-left.svg'
 import logoutIcon from '../../assets/icons/logout.svg'
 import type { School } from '../../data/schools'
+import { useProfile } from '../../data/profileStore'
 import { buttonClasses } from '../ui/Button'
 import { useDrawerBehaviour, useIsDesktop } from './sidebarState'
 
 // TODO: replace with the signed-in user once authentication exists.
-const currentUserEmail = 'admin@admin.com'
 
 /** Sections of a school's workspace; `path` is relative to /schools/:code/workspace. */
 export const schoolSections = [
@@ -35,6 +35,7 @@ export function workspacePath(code: string, section = '') {
  * sidebar with the school's name and sections. Below `lg` the sidebar is a drawer.
  */
 export function SchoolShell({ school, children }: { school: School; children: ReactNode }) {
+  const currentUserEmail = useProfile().email
   const isDesktop = useIsDesktop()
   // Starts closed on every page, so following a link closes it.
   const [drawerOpen, setDrawerOpen] = useState(false)

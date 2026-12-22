@@ -1,0 +1,183 @@
+import { useMemo } from 'react'
+import { classRecord, studentMark, useAttendanceVersion } from '../../data/attendanceStore'
+import type { SchoolClass } from '../../data/classStore'
+import { noSchoolReason, type Holiday, type WeekDay } from '../../data/holidayStore'
+import { todayIso } from '../../data/schoolDay'
+import type { Student } from '../../data/studentStore'
+import type { Teacher } from '../../data/teacherStore'
+
+export type Mark = 'P' | 'A' | 'H' | '-'
+type DayState = 'future' | 'closed' | 'not-taken' | 'taken'
+
+export type Register = {
+  dates: string[]
+  dayStates: DayState[]
+  rows: { student: Student; marks: Mark[]; present: number; taken: number; percent: number | null }[]
+}
+
+const markStyles: Record<Mark, string> = {
+  P: 'bg-success-bg/60 text-success',
+  A: 'bg-danger-bg text-danger',
+  H: 'bg-subtle text-copy',
+  '-': 'text-muted',
+}
+
+export const registerLegend = 'P: Present · A: Absent · H: Holiday/Off · -: Not taken'
+
+/** One month of marks for a class, built from the sample records plus any corrections. */
+export function useRegister(
+  cls: SchoolClass | undefined,
+  data: {
+    classes: readonly SchoolClass[]
+    students: readonly Student[]
+    teachers: readonly Teacher[]
+    holidays: readonly Holiday[]
+    offDays: readonly WeekDay[]
+  },
+  month: string,
+): Register | null {
+  const version = useAttendanceVersion()
+  const { classes, students, teachers, holidays, offDays } = data
+  return useMemo(() => {
+    void version // recompute when a correction is saved
+    if (!cls) return null
+    const [y, m] = month.split('-').map(Number)
+    const dayCount = new Date(Date.UTC(y, m, 0)).getUTCDate()
+    const dates = Array.from({ length: dayCount }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`)
+    const classIndex = classes.indexOf(cls)
+    const teacher = teachers.find((t) => t.classIds.includes(cls.id))?.name
+    const today = todayIso()
+    const dayStates = dates.map((d): DayState => {
+      if (d > today) return 'future'
+      if (noSchoolReason(d, offDays, holidays)) return 'closed'
+      return classRecord(cls.id, classIndex, cls.students, teacher, d).kind === 'submitted' ? 'taken' : 'not-taken'
+    })
+    const rows = students
+      .filter((s) => s.classId === cls.id)
+      .sort((a, b) => a.roll - b.roll)
+      .map((s) => {
+        const marks = dates.map((d, i): Mark => {
+          const state = dayStates[i]
+          if (state === 'closed') return 'H'
+          return state === 'taken' ? studentMark(s.id, d) : '-'
+        })
+        const present = marks.filter((x) => x === 'P').length
+        const taken = present + marks.filter((x) => x === 'A').length
+        return { student: s, marks, present, taken, percent: taken ? Math.round((present / taken) * 100) : null }
+      })
+    return { dates, dayStates, rows }
+  }, [cls, classes, students, teachers, holidays, offDays, month, version])
+}
+
+const longDate = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+
+/**
+ * The register grid. With `onToggle`, school days up to today become buttons:
+ * P switches to A, A to P, and a day not taken yet is marked P.
+ */
+export function RegisterTable({
+  register,
+  highlightDate,
+  onToggle,
+}: {
+  register: Register
+  highlightDate?: string
+  onToggle?: (studentId: string, date: string, next: 'P' | 'A') => void
+}) {
+  return (
+    // A register is a grid by nature, so it scrolls sideways on small screens
+    // with the name column pinned.
+    <div className="overflow-x-auto border-t-[0.5px] border-line">
+      <table className="w-full border-collapse text-center text-caption text-copy">
+        <thead className="border-b-[0.5px] border-line bg-canvas">
+          <tr className="h-10">
+            <th className="sticky left-0 z-10 min-w-[120px] bg-canvas pl-4 text-left font-semibold sm:pl-5.5">Name</th>
+            {register.dates.map((d, i) => (
+              <th
+                key={d}
+                className={`min-w-6 px-0.5 text-body font-normal text-ink ${d === highlightDate ? 'font-semibold text-link' : ''}`}
+                aria-current={d === highlightDate ? 'date' : undefined}
+              >
+                {i + 1}
+              </th>
+            ))}
+            <th className="px-3 font-semibold">Total</th>
+            <th className="pr-4 pl-2 font-semibold sm:pr-5.5">%</th>
+          </tr>
+        </thead>
+        <tbody>
+          {register.rows.map((r) => (
+            <tr key={r.student.id} className="h-14.5 border-b-[0.5px] border-line last:border-b-0">
+              <th scope="row" className="sticky left-0 z-10 bg-surface pl-4 text-left font-normal sm:pl-5.5">
+                <span className="block text-caption whitespace-nowrap text-ink">{r.student.name}</span>
+                <span className="block text-micro text-copy">{r.student.id}</span>
+              </th>
+              {r.marks.map((mark, i) => {
+                const date = register.dates[i]
+                const state = register.dayStates[i]
+                const editable = onToggle && (state === 'taken' || state === 'not-taken')
+                if (!editable)
+                  return (
+                    <td key={date} className={`text-body ${markStyles[mark]}`}>
+                      {mark}
+                    </td>
+                  )
+                const next = mark === 'P' ? 'A' : 'P'
+                const now = mark === 'P' ? 'present' : mark === 'A' ? 'absent' : 'not taken'
+                return (
+                  <td key={date} className={`p-0 text-body ${markStyles[mark]}`}>
+                    <button
+                      type="button"
+                      onClick={() => onToggle(r.student.id, date, next)}
+                      aria-label={`${r.student.name}, ${longDate(date)}: ${now}. Mark ${next === 'P' ? 'present' : 'absent'}.`}
+                      title={`Mark ${next === 'P' ? 'present' : 'absent'}`}
+                      className="h-14.5 w-full cursor-pointer outline-none hover:ring-1 hover:ring-line-strong hover:ring-inset focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-inset"
+                    >
+                      {mark}
+                    </button>
+                  </td>
+                )
+              })}
+              <td className="px-3 text-body whitespace-nowrap text-ink">
+                {r.present}/{r.taken}
+              </td>
+              <td className="pr-4 pl-2 text-body text-ink sm:pr-5.5">{r.percent === null ? '—' : `${r.percent}%`}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+/** The Month picker shared by Reports and View / Correct. */
+export function MonthField({
+  id,
+  value,
+  onChange,
+  disabled,
+}: {
+  id: string
+  value: string
+  onChange: (month: string) => void
+  disabled?: boolean
+}) {
+  return (
+    <div className="flex flex-col gap-1">
+      <label htmlFor={id} className="text-body font-medium text-copy">
+        Month
+      </label>
+      <input
+        id={id}
+        type="month"
+        value={value}
+        max={todayIso().slice(0, 7)}
+        disabled={disabled}
+        // Clearing the field would leave no month to show, so ignore that.
+        onChange={(e) => e.target.value && onChange(e.target.value)}
+        className="h-control-lg w-full rounded-control border border-line-subtle bg-surface px-3 text-body text-ink outline-none focus:border-link sm:w-[162px]"
+      />
+    </div>
+  )
+}

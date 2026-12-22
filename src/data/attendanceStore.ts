@@ -1,6 +1,35 @@
 // Sample attendance records, generated from the class, student, holiday and
 // off-day data so every page agrees. TODO: load real records from the backend.
+import { useSyncExternalStore } from 'react'
 import { todayIso } from './schoolDay'
+
+// Corrections an admin has made on the View / Correct page. In-memory, so they
+// are lost on reload. TODO: save to the backend with an audit trail.
+const corrections = new Map<string, 'P' | 'A'>() // `${studentId}|${date}`
+const correctedAt = new Map<string, string>() // `${classId}|${date}` -> 'YYYY-MM-DD HH:MM'
+let version = 0
+const listeners = new Set<() => void>()
+
+/** Re-renders the caller whenever a correction is saved; returns a value that changes each time. */
+export function useAttendanceVersion() {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l)
+      return () => listeners.delete(l)
+    },
+    () => version,
+  )
+}
+
+/** Set a student's mark for a day. Marking a not-taken day counts that day as taken for the class. */
+export function correctMark(classId: string, studentId: string, date: string, mark: 'P' | 'A') {
+  corrections.set(`${studentId}|${date}`, mark)
+  const now = new Date()
+  const pad = (n: number) => String(n).padStart(2, '0')
+  correctedAt.set(`${classId}|${date}`, `${todayIso()} ${pad(now.getHours())}:${pad(now.getMinutes())}`)
+  version++
+  listeners.forEach((l) => l())
+}
 
 export type ClassRecord =
   | { kind: 'not-taken' }
@@ -27,15 +56,18 @@ export function classRecord(
   studentIds: readonly string[] = [],
 ): ClassRecord {
   const today = todayIso()
-  const taken = date < today ? hash(classId + date) % 9 !== 0 : date === today && classIndex === 0
+  const edited = correctedAt.get(`${classId}|${date}`)
+  const taken = edited || (date < today ? hash(classId + date) % 9 !== 0 : date === today && classIndex === 0)
   if (!taken) return { kind: 'not-taken' }
   // Absentees on file, plus a few from the rest of the class (not listed yet).
   const absent = studentIds.filter((id) => studentMark(id, date) === 'A').length + (hash(date + classId) % 3)
-  return { kind: 'submitted', present: classSize - absent, absent, by: teacher ?? 'Class teacher', at: `${date} 09:08` }
+  return { kind: 'submitted', present: classSize - absent, absent, by: teacher ?? 'Class teacher', at: edited ?? `${date} 09:08` }
 }
 
 /** A student's mark on a school day whose class register was submitted. */
 export function studentMark(studentId: string, date: string): 'P' | 'A' {
+  const corrected = corrections.get(`${studentId}|${date}`)
+  if (corrected) return corrected
   return hash(studentId + date) % 11 === 0 ? 'A' : 'P'
 }
 

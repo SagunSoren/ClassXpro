@@ -2,7 +2,8 @@ import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-route
 import { AddPrincipalPage } from './pages/AddPrincipalPage'
 import { AddSchoolPage } from './pages/AddSchoolPage'
 import { ClassesPage } from './pages/ClassesPage'
-import { ComingSoonPage } from './pages/ComingSoonPage'
+import { ProfilePage } from './pages/ProfilePage'
+import { CorrectAttendancePage } from './pages/CorrectAttendancePage'
 import { AddStudentPage } from './pages/AddStudentPage'
 import { AddTeacherPage } from './pages/AddTeacherPage'
 import { AttendancePage } from './pages/AttendancePage'
@@ -63,10 +64,8 @@ function App() {
         <Route path="/schools/:code/workspace/students/:studentId" element={<SchoolSectionPage title="Manage Student" />} />
         <Route path="/schools/:code/workspace/holidays/:holidayId" element={<SchoolSectionPage title="Manage Holiday" />} />
         <Route path="/schools/:code/workspace/attendance/teachers/:teacherId" element={<SchoolSectionPage title="Correct Teacher Check-In" />} />
-        <Route path="/schools/:code/workspace/attendance/:classId" element={<SchoolSectionPage title="View / Correct Attendance" />} />
-        <Route path="/reports" element={<ComingSoonPage title="Attendance & Reports" />} />
-        <Route path="/profile" element={<ComingSoonPage title="My Profile" />} />
-        <Route path="/settings" element={<ComingSoonPage title="Account Settings" />} />
+        <Route path="/schools/:code/workspace/attendance/:classId" element={<CorrectAttendancePage />} />
+        <Route path="/profile" element={<ProfilePage />} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

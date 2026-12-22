@@ -6,22 +6,18 @@ import logoutIcon from '../../assets/icons/logout.svg'
 import navDashboardIcon from '../../assets/icons/nav-dashboard.svg'
 import navPrincipalsIcon from '../../assets/icons/nav-principals.svg'
 import navProfileIcon from '../../assets/icons/nav-profile.svg'
-import navReportsIcon from '../../assets/icons/nav-reports.svg'
 import navSchoolIcon from '../../assets/icons/nav-school.svg'
-import navSettingsIcon from '../../assets/icons/nav-settings.svg'
+import { useProfile } from '../../data/profileStore'
 import { buttonClasses } from '../ui/Button'
 import { toggleSidebar, useDrawerBehaviour, useIsDesktop, useSidebarCollapsed } from './sidebarState'
 
 // TODO: replace with the signed-in user once authentication exists.
-const currentUserEmail = 'admin@admin.com'
 
 const navItems = [
   { to: '/dashboard', label: 'Dashboard', icon: navDashboardIcon },
   { to: '/schools', label: 'School Management', icon: navSchoolIcon },
   { to: '/principals', label: 'Principal Management', icon: navPrincipalsIcon },
-  { to: '/reports', label: 'Attendance & Reports', icon: navReportsIcon },
   { to: '/profile', label: 'My Profile', icon: navProfileIcon },
-  { to: '/settings', label: 'Account Settings', icon: navSettingsIcon },
 ]
 
 type AppShellProps = {
@@ -36,6 +32,7 @@ type AppShellProps = {
  * Smaller screens: the sidebar is a slide-in drawer opened from the top bar.
  */
 export function AppShell({ title, children }: AppShellProps) {
+  const currentUserEmail = useProfile().email
   const isDesktop = useIsDesktop()
   const collapsed = useSidebarCollapsed()
   // The drawer starts closed on every page, so following a link closes it.

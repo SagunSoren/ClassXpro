@@ -11,7 +11,7 @@ import {
 } from '../components/workspace/WorkspaceParts'
 import { buttonClasses } from '../components/ui/Button'
 import { Select } from '../components/ui/Select'
-import { classRecord, teacherCheckIn, type CheckIn, type ClassRecord } from '../data/attendanceStore'
+import { classRecord, teacherCheckIn, useAttendanceVersion, type CheckIn, type ClassRecord } from '../data/attendanceStore'
 import { classLabel, useClasses } from '../data/classStore'
 import { noSchoolReason, useHolidays, useOffDays } from '../data/holidayStore'
 import { todayIso } from '../data/schoolDay'
@@ -26,7 +26,6 @@ import { SchoolNotFound } from './SchoolWorkspacePage'
 const sections = [
   { value: 'students', label: 'Student Attendance' },
   { value: 'teachers', label: 'Teacher Attendance' },
-  { value: 'reasons', label: 'Parent Absence Reasons' },
 ]
 
 /** /schools/:code/workspace/attendance?date=YYYY-MM-DD */
@@ -38,6 +37,7 @@ export function AttendancePage() {
   const holidays = useHolidays(school?.code)
   const offDays = useOffDays(school?.code)
   const [params, setParams] = useSearchParams()
+  useAttendanceVersion() // show corrections straight away
 
   // The date lives in the URL so the dashboard can link to a given day.
   const asked = params.get('date') ?? ''
@@ -77,8 +77,7 @@ export function AttendancePage() {
         title="Attendance Management"
         description={
           <span className="block max-w-[650px]">
-            View daily attendance, correct submitted records with audit history, manage teacher check-ins, and review
-            parent absence reasons.
+            View daily attendance, correct submitted records with audit history, and manage teacher check-ins.
           </span>
         }
         actions={<DateField value={date} onChange={setDate} className="w-full sm:w-[158px]" />}
@@ -100,10 +99,6 @@ export function AttendancePage() {
 
       {section === 'teachers' ? (
         <TeacherCheckIns teachers={teachers.filter((t) => t.status === 'active')} date={date} closed={closed} base={base} />
-      ) : section !== 'students' ? (
-        <section className="mt-6 rounded-card border border-line bg-surface p-6 text-center text-body text-muted">
-          {sections.find((s) => s.value === section)?.label} is not built yet.
-        </section>
       ) : (
         <section className="mt-6 overflow-hidden rounded-card border border-line bg-surface">
           <h2 className="px-4 py-5 text-subheading font-semibold text-ink sm:px-5.5 sm:py-6">
