@@ -83,6 +83,25 @@ export function studentMark(classId: string, studentId: string, date: string): '
   return hash(studentId + date) % 11 === 0 ? 'A' : 'P'
 }
 
+const absenceReasons = [
+  'Fever',
+  'Cold and cough',
+  'Doctor appointment',
+  'Family function',
+  'Travelling out of town',
+  'Stomach ache',
+]
+
+/**
+ * The reason a parent gave for an absence (sample: about 6 in 10 absences have one).
+ * Marks changed on View / Correct have no reason. TODO: load the parent's reason from the backend.
+ */
+export function absenceReason(classId: string, studentId: string, date: string): string | undefined {
+  if (corrections.has(`${classId}|${studentId}|${date}`)) return undefined
+  const h = hash(date + ':' + studentId)
+  return h % 10 < 6 ? absenceReasons[h % absenceReasons.length] : undefined
+}
+
 export type CheckIn =
   | { kind: 'checked-in'; time: string; modifiedAt: string }
   | { kind: 'absent'; note: string; modifiedAt: string }

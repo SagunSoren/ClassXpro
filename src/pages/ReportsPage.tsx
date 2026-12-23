@@ -31,6 +31,9 @@ const reportTypes = [
 ] as const
 type ReportType = (typeof reportTypes)[number]['value']
 
+const shortMonth = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' })
+
 const shortDate = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', {
     day: 'numeric',
@@ -69,14 +72,32 @@ export function ReportsPage() {
   const exportCsv = () => {
     if (!register || !cls) return
     // Weekday letters (M T W …) above the day numbers, as on screen.
-    const weekdays = ['', '', ...register.dates.map((d) => 'SMTWTFS'[new Date(`${d}T00:00:00Z`).getUTCDay()]), '', '']
-    const header = ['Name', 'School ID', ...register.dates.map((d) => String(Number(d.slice(8)))), 'Total', '%']
+    const weekdays = [
+      '',
+      '',
+      ...register.dates.map((d) => 'SMTWTFS'[new Date(`${d}T00:00:00Z`).getUTCDay()]),
+      '',
+      '',
+      '',
+    ]
+    const header = [
+      'Name',
+      'School ID',
+      ...register.dates.map((d) => String(Number(d.slice(8)))),
+      'Total',
+      '%',
+      'Absence Reasons',
+    ]
     const lines = register.rows.map((r) => [
       r.student.name,
       r.student.id,
-      ...r.marks,
+      // A× marks an absence with a reason, as on screen; the reasons are listed at the end.
+      ...r.marks.map((m, i) => (r.reasons[i] ? `${m}×` : m)),
       `${r.present}/${r.taken}`,
       r.percent === null ? '' : `${r.percent}%`,
+      register.dates
+        .flatMap((d, i) => (r.reasons[i] ? [`${Number(d.slice(8))} ${shortMonth(d)}: ${r.reasons[i]}`] : []))
+        .join('; '),
     ])
     const quote = (v: string) => `"${v.replace(/"/g, '""')}"`
     const csv = [[title], weekdays, header, ...lines].map((row) => row.map(quote).join(',')).join('\r\n')

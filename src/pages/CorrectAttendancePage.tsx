@@ -3,9 +3,16 @@ import { useParams, useSearchParams } from 'react-router'
 import { PageHeader } from '../components/layout/AppShell'
 import { SchoolShell, workspacePath } from '../components/layout/SchoolShell'
 import { BackLink } from '../components/ui/BackLink'
-import { MonthField, RegisterTable, monthDates, registerLegend, useRegister } from '../components/workspace/ClassRegister'
+import {
+  MonthField,
+  RegisterTable,
+  monthDates,
+  registerLegend,
+  useRegister,
+} from '../components/workspace/ClassRegister'
+import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { notifySuccess } from '../components/ui/notify'
-import { correctMark } from '../data/attendanceStore'
+import { absenceReason, correctMark } from '../data/attendanceStore'
 import { classLabel, useClasses } from '../data/classStore'
 import { useHolidays, useOffDays } from '../data/holidayStore'
 import { todayIso } from '../data/schoolDay'
@@ -38,9 +45,7 @@ export function CorrectAttendancePage() {
   // sample list from the first class that has some. TODO: remove once real students exist.
   const sample = cls && !students.some((s) => s.classId === cls.id)
   const shown = sample
-    ? students
-        .filter((s) => s.classId === students[0]?.classId)
-        .map((s) => ({ ...s, classId: cls.id }))
+    ? students.filter((s) => s.classId === students[0]?.classId).map((s) => ({ ...s, classId: cls.id }))
     : students
   const register = useRegister(cls, { classes, students: shown, teachers, holidays, offDays }, monthDates(month))
 
@@ -49,14 +54,46 @@ export function CorrectAttendancePage() {
   const fromClass = params.get('class')
   const backPath = `${base}?date=${date}${fromClass ? `&class=${encodeURIComponent(fromClass)}` : ''}`
 
-  const toggle = (studentId: string, day: string, next: 'P' | 'A') => {
-    if (!cls) return
+  // A clicked mark waits here until it is confirmed in the pop-up.
+  const [pending, setPending] = useState<{ studentId: string; day: string; next: 'P' | 'A' } | null>(null)
+  const longDay = (day: string) =>
+    new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    })
+  const word = (m: 'P' | 'A') => (m === 'P' ? 'present' : 'absent')
+
+  const save = () => {
+    if (!cls || !pending) return
+    const { studentId, day, next } = pending
     // TODO: send to the backend, which keeps the audit history.
     correctMark(cls.id, studentId, day, next)
     const name = students.find((s) => s.id === studentId)?.name
-    const when = new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
-    notifySuccess('Attendance Updated', `Attendance for ${name} on ${when} was updated to ${next === 'P' ? 'present' : 'absent'}.`)
+    const when = new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+    })
+    notifySuccess('Attendance Updated', `Attendance for ${name} on ${when} was updated to ${word(next)}.`)
+    setPending(null)
   }
+
+  // What the pop-up says about the clicked mark.
+  const pendingInfo =
+    pending && cls
+      ? (() => {
+          const name = students.find((s) => s.id === pending.studentId)?.name ?? pending.studentId
+          const current = register?.rows.find((r) => r.student.id === pending.studentId)
+          const index = register?.dates.indexOf(pending.day) ?? -1
+          const mark = current && index >= 0 ? current.marks[index] : '-'
+          const reason = mark === 'A' ? absenceReason(cls.id, pending.studentId, pending.day) : undefined
+          const from = mark === 'P' || mark === 'A' ? word(mark) : 'not taken'
+          return { name, from, reason }
+        })()
+      : null
 
   return (
     <SchoolShell school={school}>
@@ -64,7 +101,7 @@ export function CorrectAttendancePage() {
       <div className="mt-5.5">
         <PageHeader
           title="View / Correct Attendance"
-          description="Click a P or A to switch it between present and absent. Changes save straight away."
+          description="Click a P or A to switch it between present and absent. You'll be asked to confirm each change."
         />
       </div>
 
@@ -87,9 +124,30 @@ export function CorrectAttendancePage() {
             No students in class {classLabel(cls)} yet.
           </p>
         ) : (
-          <RegisterTable register={register} highlightDate={date} onToggle={toggle} />
+          <RegisterTable
+            register={register}
+            highlightDate={date}
+            onToggle={(studentId, day, next) => setPending({ studentId, day, next })}
+          />
         )}
       </section>
+
+      <ConfirmDialog
+        open={pending !== null}
+        tone={pending?.next === 'A' ? 'danger' : 'primary'}
+        title="Save attendance change?"
+        confirmLabel={pending ? `Mark ${word(pending.next) === 'present' ? 'Present' : 'Absent'}` : 'Save'}
+        onConfirm={save}
+        onCancel={() => setPending(null)}
+      >
+        {pending && pendingInfo && (
+          <>
+            Change {pendingInfo.name}'s attendance on {longDay(pending.day)} from <strong>{pendingInfo.from}</strong> to{' '}
+            <strong>{word(pending.next)}</strong>?
+            {pendingInfo.reason && ` The parent's reason for the absence ("${pendingInfo.reason}") will be removed.`}
+          </>
+        )}
+      </ConfirmDialog>
     </SchoolShell>
   )
 }

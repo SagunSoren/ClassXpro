@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { classRecord, studentMark, useAttendanceVersion } from '../../data/attendanceStore'
+import { absenceReason, classRecord, studentMark, useAttendanceVersion } from '../../data/attendanceStore'
 import type { SchoolClass } from '../../data/classStore'
 import { noSchoolReason, type Holiday, type WeekDay } from '../../data/holidayStore'
 import { todayIso } from '../../data/schoolDay'
@@ -12,7 +12,15 @@ type DayState = 'future' | 'closed' | 'not-taken' | 'taken'
 export type Register = {
   dates: string[]
   dayStates: DayState[]
-  rows: { student: Student; marks: Mark[]; present: number; taken: number; percent: number | null }[]
+  rows: {
+    student: Student
+    marks: Mark[]
+    /** The parent's reason for each absent day, where one was given. */
+    reasons: (string | undefined)[]
+    present: number
+    taken: number
+    percent: number | null
+  }[]
 }
 
 const markStyles: Record<Mark, string> = {
@@ -25,7 +33,8 @@ const markStyles: Record<Mark, string> = {
 /** Attendance below this percentage is shown in bold red. */
 export const lowAttendancePercent = 40
 
-export const registerLegend = 'P: Present · A: Absent · H: Holiday/Off · -: Not taken'
+export const registerLegend =
+  'P: Present · A: Absent · A×: Absent with reason (hover to see) · H: Holiday/Off · -: Not taken'
 
 /** Every date of a month, e.g. "2026-12" → 2026-12-01 … 2026-12-31. */
 export function monthDates(month: string) {
@@ -77,9 +86,17 @@ export function useRegister(
           if (state === 'closed') return 'H'
           return state === 'taken' ? studentMark(cls.id, s.id, d) : '-'
         })
+        const reasons = marks.map((m, i) => (m === 'A' ? absenceReason(cls.id, s.id, dates[i]) : undefined))
         const present = marks.filter((x) => x === 'P').length
         const taken = present + marks.filter((x) => x === 'A').length
-        return { student: s, marks, present, taken, percent: taken ? Math.round((present / taken) * 100) : null }
+        return {
+          student: s,
+          marks,
+          reasons,
+          present,
+          taken,
+          percent: taken ? Math.round((present / taken) * 100) : null,
+        }
       })
     return { dates, dayStates, rows }
   }, [cls, classes, students, teachers, holidays, offDays, dateKey, version])
@@ -145,11 +162,29 @@ export function RegisterTable({
               {r.marks.map((mark, i) => {
                 const date = register.dates[i]
                 const state = register.dayStates[i]
+                const reason = r.reasons[i]
                 const editable = onToggle && (state === 'taken' || state === 'not-taken')
+                const shown = (
+                  <>
+                    {mark}
+                    {reason && (
+                      <>
+                        <sup aria-hidden="true" className="ml-px font-bold">
+                          ×
+                        </sup>
+                        <span className="sr-only">, reason: {reason}</span>
+                      </>
+                    )}
+                  </>
+                )
                 if (!editable)
                   return (
-                    <td key={date} className={`text-body ${markStyles[mark]}`}>
-                      {mark}
+                    <td
+                      key={date}
+                      className={`text-body ${markStyles[mark]} ${reason ? 'cursor-help' : ''}`}
+                      title={reason ? `Reason: ${reason}` : undefined}
+                    >
+                      {shown}
                     </td>
                   )
                 const next = mark === 'P' ? 'A' : 'P'
@@ -159,11 +194,11 @@ export function RegisterTable({
                     <button
                       type="button"
                       onClick={() => onToggle(r.student.id, date, next)}
-                      aria-label={`${r.student.name}, ${longDate(date)}: ${now}. Mark ${next === 'P' ? 'present' : 'absent'}.`}
-                      title={`Mark ${next === 'P' ? 'present' : 'absent'}`}
+                      aria-label={`${r.student.name}, ${longDate(date)}: ${now}${reason ? ` (reason: ${reason})` : ''}. Mark ${next === 'P' ? 'present' : 'absent'}.`}
+                      title={`${reason ? `Reason: ${reason}\n` : ''}Mark ${next === 'P' ? 'present' : 'absent'}`}
                       className="h-14.5 w-full cursor-pointer outline-none hover:ring-1 hover:ring-line-strong hover:ring-inset focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-inset"
                     >
-                      {mark}
+                      {shown}
                     </button>
                   </td>
                 )
