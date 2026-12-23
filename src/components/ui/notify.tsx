@@ -4,13 +4,13 @@ import { toast, ToastContainer } from 'react-toastify'
 export function notifySuccess(title: string, detail?: string) {
   toast.success(
     <div>
-      <p className="text-body font-semibold">{title}</p>
-      {detail && <p className="mt-0.5 text-caption">{detail}</p>}
+      <p className="text-subheading font-semibold">{title}</p>
+      {detail && <p className="mt-1 text-body">{detail}</p>}
     </div>,
   )
 }
 
 /** Mounted once at the app root. */
 export function Toasts() {
-  return <ToastContainer position="top-right" autoClose={3000} theme="colored" newestOnTop pauseOnFocusLoss={false} />
+  return <ToastContainer position="bottom-right" autoClose={3000} theme="colored" newestOnTop pauseOnFocusLoss={false} />
 }

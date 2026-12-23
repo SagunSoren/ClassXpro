@@ -119,4 +119,11 @@
 :root {
   --toastify-color-success: var(--color-success);
   --toastify-font-family: inherit;
+  --toastify-toast-width: 400px;
+  --toastify-toast-min-height: 76px;
+  --toastify-toast-padding: 16px;
+}
+/* Larger tick to match the larger text. */
+.Toastify__toast-icon {
+  width: 24px;
 }

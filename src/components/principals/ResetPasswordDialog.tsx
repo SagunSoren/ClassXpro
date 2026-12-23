@@ -13,21 +13,30 @@ type ResetPasswordDialogProps = {
 
 export function ResetPasswordDialog({ open, accountName, onClose, onUpdate }: ResetPasswordDialogProps) {
   const [password, setPassword] = useState('')
+  const [confirm, setConfirm] = useState('')
   const [error, setError] = useState<string>()
+  const [confirmError, setConfirmError] = useState<string>()
 
   function close() {
     // Never keep a typed password around after the dialog closes.
     setPassword('')
+    setConfirm('')
     setError(undefined)
+    setConfirmError(undefined)
     onClose()
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (password.length < 6) {
-      setError('Use at least 6 characters.')
-      return
-    }
+    const nextError = password.length < 6 ? 'Use at least 6 characters.' : undefined
+    const nextConfirm = !confirm
+      ? 'Confirm the new password.'
+      : confirm !== password
+        ? 'Passwords do not match.'
+        : undefined
+    setError(nextError)
+    setConfirmError(nextConfirm)
+    if (nextError || nextConfirm) return
     onUpdate(password)
     close()
   }
@@ -62,7 +71,20 @@ export function ResetPasswordDialog({ open, accountName, onClose, onUpdate }: Re
           setPassword(e.target.value)
           if (error) setError(undefined)
         }}
-        className="pb-2"
+      />
+      <TextField
+        label="Confirm New Password"
+        type="password"
+        name="confirm-new-password"
+        autoComplete="new-password"
+        placeholder="Re-enter new password"
+        value={confirm}
+        error={confirmError}
+        onChange={(e) => {
+          setConfirm(e.target.value)
+          if (confirmError) setConfirmError(undefined)
+        }}
+        className="mt-4 pb-2"
       />
     </Dialog>
   )

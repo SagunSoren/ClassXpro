@@ -5,7 +5,7 @@ import plusCircleIcon from '../assets/icons/plus-circle.svg'
 import { PageHeader } from '../components/layout/AppShell'
 import { SchoolShell, workspacePath } from '../components/layout/SchoolShell'
 import { TrashIcon } from '../components/schools/SchoolTableParts'
-import { UploadIcon, WeekDayToggles } from '../components/workspace/WorkspaceParts'
+import { UploadIcon } from '../components/workspace/WorkspaceParts'
 import { Button, buttonClasses } from '../components/ui/Button'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { Select } from '../components/ui/Select'
@@ -16,7 +16,6 @@ import {
   useCalendarSettings,
   useHolidays,
   type Holiday,
-  type WeekDay,
 } from '../data/holidayStore'
 import { useSchool } from '../data/schoolStore'
 import { AddHolidayDialog } from '../components/workspace/AddHolidayDialog'
@@ -47,7 +46,7 @@ export function HolidaysPage() {
         description={
           // Narrowed as in the design, so the buttons stay beside it on desktop.
           <span className="block max-w-[545px]">
-            Configure academic year, weekly off days, and scheduled holidays. Attendance cannot be taken on weekly off
+            Configure the academic year and scheduled holidays. Weekly off days are set in School Settings. Attendance cannot be taken on weekly off
             days or holidays.
           </span>
         }
@@ -148,7 +147,11 @@ export function HolidaysPage() {
       </ConfirmDialog>
 
       {adding && <AddHolidayDialog onClose={() => setAdding(false)} schoolCode={school.code} holidays={holidays} />}
-      <ImportDialog open={importing} onClose={() => setImporting(false)} importer={holidayImporter(school.code, holidays)} />
+      <ImportDialog
+        open={importing}
+        onClose={() => setImporting(false)}
+        importer={holidayImporter(school.code, holidays)}
+      />
     </SchoolShell>
   )
 }
@@ -156,7 +159,6 @@ export function HolidaysPage() {
 function CalendarSettingsCard({ schoolCode, defaultYear }: { schoolCode: string; defaultYear: string }) {
   const saved = useCalendarSettings(schoolCode)
   const [year, setYear] = useState(saved?.academicYear ?? defaultYear)
-  const [offDays, setOffDays] = useState<WeekDay[]>(saved?.offDays ?? ['Sunday'])
 
   const yearOptions = academicYearOptions(defaultYear).map((y) => ({
     value: y,
@@ -185,21 +187,14 @@ function CalendarSettingsCard({ schoolCode, defaultYear }: { schoolCode: string;
           size="lg"
           className="sm:w-[115px]"
           onClick={() => {
-            saveCalendarSettings(schoolCode, { academicYear: year, offDays })
+            // Weekly off days are set on School Settings, so they are left as they are.
+            saveCalendarSettings(schoolCode, { academicYear: year })
             notifySuccess('Calendar Updated', 'Holiday calendar was updated.')
           }}
         >
           Save Calendar
         </Button>
       </div>
-
-      <WeekDayToggles
-        value={offDays}
-        onChange={(days) => {
-          setOffDays(days)
-        }}
-        className="sm:col-span-2"
-      />
     </section>
   )
 }
