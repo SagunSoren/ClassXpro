@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState, type FocusEvent, type MouseEvent } from 'react'
 import { absenceReason, classRecord, studentMark, useAttendanceVersion } from '../../data/attendanceStore'
 import type { SchoolClass } from '../../data/classStore'
 import { noSchoolReason, type Holiday, type WeekDay } from '../../data/holidayStore'
@@ -123,10 +123,28 @@ export function RegisterTable({
   highlightDate?: string
   onToggle?: (studentId: string, date: string, next: 'P' | 'A') => void
 }) {
+  // Reason tooltip. Fixed position so the table's sideways scroll doesn't clip it.
+  const [tip, setTip] = useState<{ title: string; detail?: string; x: number; y: number } | null>(null)
+  const showTip = (title: string, detail?: string) => (e: MouseEvent<HTMLElement> | FocusEvent<HTMLElement>) => {
+    const box = e.currentTarget.getBoundingClientRect()
+    setTip({ title, detail, x: box.left + box.width / 2, y: box.top })
+  }
+  const hideTip = () => setTip(null)
+
   return (
     // A register is a grid by nature, so it scrolls sideways on small screens
     // with the name column pinned.
-    <div className="overflow-x-auto border-t-[0.5px] border-line">
+    <div className="overflow-x-auto border-t-[0.5px] border-line" onScroll={hideTip}>
+      {tip && (
+        <div
+          role="tooltip"
+          className="pointer-events-none fixed z-50 max-w-60 -translate-x-1/2 -translate-y-full rounded-control bg-ink px-3 py-2 text-left text-caption text-surface shadow-modal"
+          style={{ left: tip.x, top: tip.y - 6 }}
+        >
+          <p className="font-semibold">{tip.title}</p>
+          {tip.detail && <p className="mt-0.5 text-micro opacity-80">{tip.detail}</p>}
+        </div>
+      )}
       <table className="w-full border-collapse text-center text-caption text-copy">
         <thead className="border-b-[0.5px] border-line bg-canvas">
           <tr className="h-14">
@@ -182,7 +200,8 @@ export function RegisterTable({
                     <td
                       key={date}
                       className={`text-body ${markStyles[mark]} ${reason ? 'cursor-help' : ''}`}
-                      title={reason ? `Reason: ${reason}` : undefined}
+                      onMouseEnter={reason ? showTip(`Reason: ${reason}`) : undefined}
+                      onMouseLeave={reason ? hideTip : undefined}
                     >
                       {shown}
                     </td>
@@ -193,9 +212,16 @@ export function RegisterTable({
                   <td key={date} className={`p-0 text-body ${markStyles[mark]}`}>
                     <button
                       type="button"
-                      onClick={() => onToggle(r.student.id, date, next)}
+                      onClick={() => {
+                        hideTip()
+                        onToggle(r.student.id, date, next)
+                      }}
                       aria-label={`${r.student.name}, ${longDate(date)}: ${now}${reason ? ` (reason: ${reason})` : ''}. Mark ${next === 'P' ? 'present' : 'absent'}.`}
-                      title={`${reason ? `Reason: ${reason}\n` : ''}Mark ${next === 'P' ? 'present' : 'absent'}`}
+                      title={reason ? undefined : `Mark ${next === 'P' ? 'present' : 'absent'}`}
+                      onMouseEnter={reason ? showTip(`Reason: ${reason}`, 'Click to mark present') : undefined}
+                      onMouseLeave={reason ? hideTip : undefined}
+                      onFocus={reason ? showTip(`Reason: ${reason}`, 'Press Enter to mark present') : undefined}
+                      onBlur={reason ? hideTip : undefined}
                       className="h-14.5 w-full cursor-pointer outline-none hover:ring-1 hover:ring-line-strong hover:ring-inset focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-inset"
                     >
                       {shown}
