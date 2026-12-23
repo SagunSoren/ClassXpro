@@ -2,7 +2,9 @@ import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-route
 import { AddPrincipalPage } from './pages/AddPrincipalPage'
 import { AddSchoolPage } from './pages/AddSchoolPage'
 import { ClassesPage } from './pages/ClassesPage'
-import { ProfilePage } from './pages/ProfilePage'
+import { AccountSettingsPage, ProfilePage } from './pages/ProfilePage'
+import { ViewTeacherPage } from './pages/ViewTeacherPage'
+import { ViewStudentPage } from './pages/ViewStudentPage'
 import { CorrectAttendancePage } from './pages/CorrectAttendancePage'
 import { AddStudentPage } from './pages/AddStudentPage'
 import { AddTeacherPage } from './pages/AddTeacherPage'
@@ -59,13 +61,16 @@ function App() {
         {/* Not built yet */}
         <Route path="/schools/:code/workspace/classes/:classId" element={<SchoolSectionPage title="View Class" />} />
         <Route path="/schools/:code/workspace/teachers/new" element={<AddTeacherPage />} />
-        <Route path="/schools/:code/workspace/teachers/:teacherId" element={<SchoolSectionPage title="Manage Teacher" />} />
+        <Route path="/schools/:code/workspace/teachers/:teacherId" element={<ViewTeacherPage />} />
+        <Route path="/schools/:code/workspace/teachers/:teacherId/edit" element={<AddTeacherPage />} />
         <Route path="/schools/:code/workspace/students/new" element={<AddStudentPage />} />
-        <Route path="/schools/:code/workspace/students/:studentId" element={<SchoolSectionPage title="Manage Student" />} />
+        <Route path="/schools/:code/workspace/students/:studentId" element={<ViewStudentPage />} />
+        <Route path="/schools/:code/workspace/students/:studentId/edit" element={<AddStudentPage />} />
         <Route path="/schools/:code/workspace/holidays/:holidayId" element={<SchoolSectionPage title="Manage Holiday" />} />
         <Route path="/schools/:code/workspace/attendance/teachers/:teacherId" element={<SchoolSectionPage title="Correct Teacher Check-In" />} />
         <Route path="/schools/:code/workspace/attendance/:classId" element={<CorrectAttendancePage />} />
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/settings" element={<AccountSettingsPage />} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

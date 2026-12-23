@@ -30,11 +30,11 @@ export type WeekDay = (typeof weekDays)[number]
 export type CalendarSettings = {
   academicYear: string
   offDays: WeekDay[]
-  /** Days between reminders to parents who haven't given an absence reason. */
+  /** Days between reminders to parents who haven't given an absence reason; 0 means never. */
   reminderDays: number
 }
 
-export const defaultReminderDays = 3
+export const defaultReminderDays = 0
 
 // Saved academic year and weekly off days per school. In memory only.
 let settings: Record<string, CalendarSettings> = {}

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { notifySuccess } from '../ui/notify'
 import { addClasses, classLabel, type SchoolClass } from '../../data/classStore'
 import { Button } from '../ui/Button'
 import { Dialog } from '../ui/Dialog'
@@ -43,6 +44,7 @@ export function AddClassDialog({
     if (next.grade || next.section) return
     // TODO: call the backend instead of the in-memory store.
     addClasses(schoolCode, [{ id: `${g}-${s}`, grade: g, section: s, students: 0, status: 'active' }])
+    notifySuccess('Class Added', `Class ${g}-${s} was added.`)
     close()
   }
 

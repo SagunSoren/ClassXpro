@@ -5,13 +5,13 @@ import { TextField } from '../ui/TextField'
 
 type ResetPasswordDialogProps = {
   open: boolean
-  principalName: string
+  accountName: string
   onClose: () => void
   /** Called with a valid new password; the dialog closes itself afterwards via `onClose`. */
   onUpdate: (password: string) => void
 }
 
-export function ResetPasswordDialog({ open, principalName, onClose, onUpdate }: ResetPasswordDialogProps) {
+export function ResetPasswordDialog({ open, accountName, onClose, onUpdate }: ResetPasswordDialogProps) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string>()
 
@@ -35,7 +35,7 @@ export function ResetPasswordDialog({ open, principalName, onClose, onUpdate }: 
   return (
     <Dialog
       open={open}
-      title={`Reset Password - ${principalName}`}
+      title={`Reset Password - ${accountName}`}
       onClose={close}
       showClose={false}
       onSubmit={handleSubmit}

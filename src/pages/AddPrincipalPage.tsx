@@ -1,4 +1,5 @@
 import { useNavigate, useSearchParams } from 'react-router'
+import { notifySuccess } from '../components/ui/notify'
 import { AppShell, PageHeader } from '../components/layout/AppShell'
 import { PrincipalForm } from '../components/principals/PrincipalForm'
 import { BackLink } from '../components/ui/BackLink'
@@ -24,6 +25,7 @@ export function AddPrincipalPage() {
       <PrincipalForm
         initialValues={{ schoolCode: preselected, name: '', email: '' }}
         withPassword
+        plain
         submitLabel="Create Principal Account"
         cancelTo="/principals"
         onSubmit={(v) => {
@@ -34,6 +36,7 @@ export function AddPrincipalPage() {
             status: 'active',
             created: new Date().toISOString().slice(0, 10),
           })
+          notifySuccess('Principal Added', `Principal ${v.name} was added.`)
           navigate('/principals')
         }}
       />

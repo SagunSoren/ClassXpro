@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from 'react'
+import { notifySuccess } from '../ui/notify'
 import { Button } from '../ui/Button'
 import { Dialog } from '../ui/Dialog'
 import { DownloadIcon, UploadIcon } from './WorkspaceParts'
@@ -73,6 +74,8 @@ export function ImportDialog<T>({ open, onClose, importer }: { open: boolean; on
     // All or nothing, so a half-imported file never needs cleaning up.
     if (problems.length) return setErrors(['Nothing was imported. Fix these rows and try again:', ...problems])
     importer.save(accepted)
+    const what = importer.title.replace(/^Import /, '')
+    notifySuccess(`${what} Added`, `${importer.count(accepted.length)} ${accepted.length === 1 ? 'was' : 'were'} added.`)
     setImported(accepted.length)
   }
 

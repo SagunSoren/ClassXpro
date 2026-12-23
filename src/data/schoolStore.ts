@@ -61,6 +61,18 @@ export function updatePrincipal(email: string, schoolCode: string, changes: Pick
   )
 }
 
+/** Make this principal the school's main principal, moving them from any other school. */
+export function linkPrincipal(email: string, schoolCode: string) {
+  const existing = state.flatMap((s) => s.principals).find((p) => p.email === email)
+  if (!existing) return
+  update(
+    state.map((s) => {
+      const others = s.principals.filter((p) => p.email !== email)
+      return s.code === schoolCode ? { ...s, principals: [existing, ...others] } : { ...s, principals: others }
+    }),
+  )
+}
+
 export function setPrincipalStatus(email: string, status: SchoolStatus) {
   update(
     state.map((s) =>

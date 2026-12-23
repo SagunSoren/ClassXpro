@@ -110,7 +110,7 @@ export function TeachersPage() {
                 <dt className="text-muted">Email</dt>
                 <dd className="truncate">{t.email}</dd>
                 <dt className="text-muted">Phone</dt>
-                <dd>{t.phone}</dd>
+                <dd>{t.phone || '—'}</dd>
                 <dt className="text-muted">Classes</dt>
                 <dd className="truncate">{classesText(t)}</dd>
               </dl>
@@ -148,7 +148,7 @@ export function TeachersPage() {
                     </div>
                   </td>
                   <td className="truncate pr-4">{t.email}</td>
-                  <td>{t.phone}</td>
+                  <td>{t.phone || '—'}</td>
                   <td className="truncate pr-4">{classesText(t)}</td>
                   <td className="pr-4.75">
                     <TeacherActions teacher={t} managePath={`${base}/${t.id}`} onDelete={() => setDeleting(t)} />

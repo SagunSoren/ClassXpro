@@ -12,7 +12,7 @@ import { Select } from '../components/ui/Select'
 import { StatusDot } from '../components/ui/StatusDot'
 import { classLabel, useClasses } from '../data/classStore'
 import { useSchool } from '../data/schoolStore'
-import { deleteStudent, useStudents, type Student } from '../data/studentStore'
+import { deleteStudent, useStudents, type Student, compareRolls } from '../data/studentStore'
 import { ImportDialog } from '../components/workspace/ImportDialog'
 import { studentImporter } from '../components/workspace/importers'
 import { SchoolNotFound } from './SchoolWorkspacePage'
@@ -51,7 +51,7 @@ export function StudentsPage() {
           (activeClass === 'all' || s.classId === activeClass) &&
           (!q || s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q)),
       )
-      .sort((a, b) => a.classId.localeCompare(b.classId, undefined, { numeric: true }) || a.roll - b.roll)
+      .sort((a, b) => a.classId.localeCompare(b.classId, undefined, { numeric: true }) || compareRolls(a.roll, b.roll))
   }, [students, query, activeClass])
 
   if (!school) return <SchoolNotFound />

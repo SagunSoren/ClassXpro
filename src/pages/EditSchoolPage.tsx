@@ -1,4 +1,5 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { notifySuccess } from '../components/ui/notify'
 import { useNavigate, useParams } from 'react-router'
 import { AppShell, PageHeader } from '../components/layout/AppShell'
 import {
@@ -12,7 +13,9 @@ import {
 } from '../components/schools/SchoolFormParts'
 import { BackLink } from '../components/ui/BackLink'
 import { Button, actionRowClasses } from '../components/ui/Button'
-import { updateSchool, useSchool } from '../data/schoolStore'
+import { Select } from '../components/ui/Select'
+import { TextField } from '../components/ui/TextField'
+import { linkPrincipal, updateSchool, useSchool, useSchools } from '../data/schoolStore'
 import type { School } from '../data/schools'
 
 // Built from a screenshot while Figma's API limit was reached; spacing is
@@ -38,10 +41,12 @@ export function EditSchoolPage() {
 }
 
 type FieldName = keyof SchoolInfoValues
-const fieldOrder: FieldName[] = ['name', 'code', 'academicYear', 'address', 'contactPerson', 'phone', 'email']
+const fieldOrder: FieldName[] = ['name', 'code', 'academicYear', 'address', 'email', 'phone']
 
 function EditSchoolForm({ school }: { school: School }) {
   const navigate = useNavigate()
+  const schools = useSchools()
+  const [principalEmail, setPrincipalEmail] = useState(school.principals[0]?.email ?? '')
   const [values, setValues] = useState<SchoolInfoValues>({
     name: school.name,
     code: school.code,
@@ -70,7 +75,10 @@ function EditSchoolForm({ school }: { school: School }) {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const nextErrors = validateSchoolInfo(values, school.code)
+    const nextErrors = validateSchoolInfo(values, school.code, false)
+    // Contact is optional here, but must look like a phone number if given.
+    const phone = values.phone.trim()
+    if (phone && !/^\+?[\d\s-]{10,16}$/.test(phone)) nextErrors.phone = 'Enter a valid phone number.'
     setErrors(nextErrors)
 
     const firstInvalid = fieldOrder.find((name) => nextErrors[name])
@@ -83,7 +91,16 @@ function EditSchoolForm({ school }: { school: School }) {
     const newCode = v.code.toUpperCase()
     upload.keep()
     // TODO: send to the backend instead of the in-memory store.
-    updateSchool(school.code, { ...v, code: newCode, logo: upload.logo })
+    const linked = schools.flatMap((s) => s.principals).find((p) => p.email === principalEmail)
+    updateSchool(school.code, {
+      ...v,
+      code: newCode,
+      logo: upload.logo,
+      // The linked principal is the school's contact person.
+      contactPerson: linked?.name ?? v.contactPerson,
+    })
+    if (linked && linked.email !== school.principals[0]?.email) linkPrincipal(linked.email, newCode)
+    notifySuccess('School Updated', `School ${v.name} was updated.`)
     navigate(`/schools/${newCode}`)
   }
 
@@ -97,17 +114,30 @@ function EditSchoolForm({ school }: { school: School }) {
       <form
         noValidate
         onSubmit={handleSubmit}
-        className="mt-6 w-full max-w-185 rounded-card border border-line bg-surface px-4 pt-5 pb-6 sm:mt-7 sm:px-5.5"
+        className="mt-6 w-full sm:mt-7"
       >
         <FormSectionTitle>School Information</FormSectionTitle>
         <div className="mt-5.5">
-          <LogoPicker upload={upload} />
+          <LogoPicker upload={upload} white />
         </div>
         <div className="mt-7">
-          <SchoolInfoFields field={field} />
+          <SchoolInfoFields field={field} withContact={false}>
+            <TextField label="Contact" placeholder="+91 98250 10969" type="tel" autoComplete="tel" {...field('phone')} />
+            <Select
+              id="school-principal"
+              label="Link Principal"
+              showLabel
+              placeholder="Select a principal"
+              options={schools.flatMap((s) =>
+                s.principals.map((p) => ({ value: p.email, label: `${p.name} (${s.code})` })),
+              )}
+              value={principalEmail}
+              onChange={(e) => setPrincipalEmail(e.target.value)}
+            />
+          </SchoolInfoFields>
         </div>
 
-        <div className={`mt-5.5 border-t border-line pt-5.5 ${actionRowClasses}`}>
+        <div className={`mt-7 border-t border-line-strong/40 pt-5 ${actionRowClasses}`}>
           <Button variant="secondary" size="lg-caption" onClick={() => navigate(detailsPath)}>
             Cancel
           </Button>

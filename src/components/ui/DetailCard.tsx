@@ -1,7 +1,27 @@
 import type { ReactNode } from 'react'
 
-/** White card with a small heading, used for profile/summary panels on detail pages. */
-export function DetailCard({ title, children, className = '' }: { title: string; children: ReactNode; className?: string }) {
+/**
+ * Small-headed panel for profile/summary details. `card` is the white bordered box;
+ * `plain` has no box, just a line under the heading, and fills the page width.
+ */
+export function DetailCard({
+  title,
+  children,
+  className = '',
+  variant = 'card',
+}: {
+  title: string
+  children: ReactNode
+  className?: string
+  variant?: 'card' | 'plain'
+}) {
+  if (variant === 'plain')
+    return (
+      <section className={className}>
+        <h2 className="border-b border-line-strong/40 pb-3 text-body font-semibold text-ink">{title}</h2>
+        {children}
+      </section>
+    )
   return (
     <section className={`rounded-card border border-line bg-surface px-5 pt-5 pb-6 sm:px-6 ${className}`}>
       <h2 className="text-body font-semibold text-ink">{title}</h2>

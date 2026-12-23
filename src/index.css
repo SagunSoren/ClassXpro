@@ -114,3 +114,9 @@
     @apply bg-canvas font-sans text-body text-copy antialiased;
   }
 }
+
+/* react-toastify: use the app's green and font. */
+:root {
+  --toastify-color-success: var(--color-success);
+  --toastify-font-family: inherit;
+}

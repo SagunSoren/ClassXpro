@@ -7,6 +7,7 @@ import navDashboardIcon from '../../assets/icons/nav-dashboard.svg'
 import navPrincipalsIcon from '../../assets/icons/nav-principals.svg'
 import navProfileIcon from '../../assets/icons/nav-profile.svg'
 import navSchoolIcon from '../../assets/icons/nav-school.svg'
+import navSettingsIcon from '../../assets/icons/nav-settings.svg'
 import { useProfile } from '../../data/profileStore'
 import { buttonClasses } from '../ui/Button'
 import { toggleSidebar, useDrawerBehaviour, useIsDesktop, useSidebarCollapsed } from './sidebarState'
@@ -18,6 +19,7 @@ const navItems = [
   { to: '/schools', label: 'School Management', icon: navSchoolIcon },
   { to: '/principals', label: 'Principal Management', icon: navPrincipalsIcon },
   { to: '/profile', label: 'My Profile', icon: navProfileIcon },
+  { to: '/settings', label: 'Account Settings', icon: navSettingsIcon },
 ]
 
 type AppShellProps = {

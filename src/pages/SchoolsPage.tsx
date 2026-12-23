@@ -80,7 +80,7 @@ export function SchoolsPage() {
                 <dt className="text-muted">Primary Contact</dt>
                 <dd className="truncate">{primaryContact(school)}</dd>
                 <dt className="text-muted">Phone</dt>
-                <dd>{school.phone}</dd>
+                <dd>{school.phone || '—'}</dd>
                 <dt className="text-muted">Academic Year</dt>
                 <dd>{school.academicYear}</dd>
               </dl>
@@ -122,7 +122,7 @@ export function SchoolsPage() {
                   <td>{school.code}</td>
                   <td className="pr-4">
                     <p className="truncate font-medium">{primaryContact(school)}</p>
-                    <p className="mt-1 truncate">{school.phone}</p>
+                    <p className="mt-1 truncate">{school.phone || '—'}</p>
                   </td>
                   <td>{school.academicYear}</td>
                   <td className="pr-4.75">

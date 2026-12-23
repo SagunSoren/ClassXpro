@@ -11,6 +11,9 @@ export type Teacher = {
   /** Class-section ids from the class store, e.g. "1-A". */
   classIds: string[]
   status: SchoolStatus
+  /** e.g. Senior Teacher, HOD, TGT. */
+  designation?: string
+  subjects?: string[]
 }
 
 /** Sample teachers given to every school until real data exists. */
@@ -24,6 +27,11 @@ const store = createSchoolListStore(sampleTeachers)
 export const useTeachers = store.useList
 export const deleteTeacher = store.remove
 export const addTeachers = store.add
+
+/** Change one teacher's details (not their id or classes). */
+export function updateTeacher(schoolCode: string, id: string, changes: Partial<Omit<Teacher, 'id' | 'classIds'>>) {
+  store.update(schoolCode, (list) => list.map((t) => (t.id === id ? { ...t, ...changes } : t)))
+}
 
 /** Unassign every teacher from a class-section (the class and accounts are kept). */
 export function unassignClass(schoolCode: string, classId: string) {

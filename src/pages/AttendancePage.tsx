@@ -11,7 +11,13 @@ import {
 } from '../components/workspace/WorkspaceParts'
 import { buttonClasses } from '../components/ui/Button'
 import { Select } from '../components/ui/Select'
-import { classRecord, teacherCheckIn, useAttendanceVersion, type CheckIn, type ClassRecord } from '../data/attendanceStore'
+import {
+  classRecord,
+  teacherCheckIn,
+  useAttendanceVersion,
+  type CheckIn,
+  type ClassRecord,
+} from '../data/attendanceStore'
 import { classLabel, useClasses } from '../data/classStore'
 import { noSchoolReason, useHolidays, useOffDays } from '../data/holidayStore'
 import { todayIso } from '../data/schoolDay'
@@ -55,20 +61,37 @@ export function AttendancePage() {
     )
   const setDate = (d: string) => setParam('date', d)
 
+  // Class filter (grade, e.g. "1"); kept in the URL so Back from View / Correct keeps it.
+  const grades = [...new Set(classes.map((c) => c.grade))].sort((a, b) =>
+    a.localeCompare(b, undefined, { numeric: true }),
+  )
+  const grade = grades.includes(params.get('class') ?? '') ? params.get('class')! : ''
+  const gradeOptions = [{ value: '', label: 'All Classes' }, ...grades.map((g) => ({ value: g, label: `Class ${g}` }))]
+
   if (!school) return <SchoolNotFound />
   const base = workspacePath(school.code, 'attendance')
   const closed = noSchoolReason(date, offDays, holidays)
 
-  const rows = classes.map((c, i) => {
+  const rows = classes.flatMap((c, i) => {
+    if (grade && c.grade !== grade) return []
     const names = teachers.filter((t) => t.classIds.includes(c.id)).map((t) => t.name)
-    return {
-      cls: c,
-      label: classLabel(c),
-      teacher: names.join(', ') || '—',
-      record: closed
-        ? null
-        : classRecord(c.id, i, c.students, names[0], date, students.filter((s) => s.classId === c.id).map((s) => s.id)),
-    }
+    return [
+      {
+        cls: c,
+        label: classLabel(c),
+        teacher: names.join(', ') || '—',
+        record: closed
+          ? null
+          : classRecord(
+              c.id,
+              i,
+              c.students,
+              names[0],
+              date,
+              students.filter((s) => s.classId === c.id).map((s) => s.id),
+            ),
+      },
+    ]
   })
 
   return (
@@ -95,10 +118,30 @@ export function AttendancePage() {
           onChange={(e) => setParam('section', e.target.value)}
           className="w-full sm:w-[230px]"
         />
+        {section === 'students' && grades.length > 0 && (
+          <>
+            <label htmlFor="attendance-class" className="text-body text-copy sm:ml-4">
+              Class:
+            </label>
+            <Select
+              id="attendance-class"
+              label="Class"
+              options={gradeOptions}
+              value={grade}
+              onChange={(e) => setParam('class', e.target.value)}
+              className="w-full sm:w-[180px]"
+            />
+          </>
+        )}
       </div>
 
       {section === 'teachers' ? (
-        <TeacherCheckIns teachers={teachers.filter((t) => t.status === 'active')} date={date} closed={closed} base={base} />
+        <TeacherCheckIns
+          teachers={teachers.filter((t) => t.status === 'active')}
+          date={date}
+          closed={closed}
+          base={base}
+        />
       ) : (
         <section className="mt-6 overflow-hidden rounded-card border border-line bg-surface">
           <h2 className="px-4 py-5 text-subheading font-semibold text-ink sm:px-5.5 sm:py-6">
@@ -128,10 +171,12 @@ export function AttendancePage() {
                   <dt className="text-muted">Last Modified</dt>
                   <dd>{lastModified(r.record)}</dd>
                 </dl>
-                <ViewCorrectLink to={`${base}/${r.cls.id}?date=${date}`} label={r.label} />
+                <ViewCorrectLink to={`${base}/${r.cls.id}?date=${date}${grade ? `&class=${grade}` : ''}`} label={r.label} />
               </li>
             ))}
-            {rows.length === 0 && <li className="p-6 text-center text-body text-muted">This school has no classes yet.</li>}
+            {rows.length === 0 && (
+              <li className="p-6 text-center text-body text-muted">This school has no classes yet.</li>
+            )}
           </ul>
 
           <div className="hidden overflow-x-auto md:block">
@@ -172,7 +217,7 @@ export function AttendancePage() {
                     </td>
                     <td className="truncate pr-4">{lastModified(r.record)}</td>
                     <td className="pr-4 text-right">
-                      <ViewCorrectLink to={`${base}/${r.cls.id}?date=${date}`} label={r.label} />
+                      <ViewCorrectLink to={`${base}/${r.cls.id}?date=${date}${grade ? `&class=${grade}` : ''}`} label={r.label} />
                     </td>
                   </tr>
                 ))}
@@ -206,11 +251,16 @@ function Counts({ record }: { record: ClassRecord | null }) {
   )
 }
 
-const lastModified = (record: ClassRecord | null) => (record?.kind === 'submitted' ? `${record.by} · ${record.at}` : '—')
+const lastModified = (record: ClassRecord | null) =>
+  record?.kind === 'submitted' ? `${record.by} · ${record.at}` : '—'
 
 function ViewCorrectLink({ to, label }: { to: string; label: string }) {
   return (
-    <Link to={to} aria-label={`View or correct attendance for class ${label}`} className={buttonClasses({ variant: 'soft', size: 'sm' })}>
+    <Link
+      to={to}
+      aria-label={`View or correct attendance for class ${label}`}
+      className={buttonClasses({ variant: 'soft', size: 'sm' })}
+    >
       View / Correct
     </Link>
   )
@@ -235,7 +285,9 @@ function TeacherCheckIns({
     <section className="mt-6 overflow-hidden rounded-card border border-line bg-surface">
       <div className="px-4 py-5 sm:px-5 sm:pt-3.5 sm:pb-3">
         <h2 className="text-subheading font-semibold text-ink">Teacher Check-Ins ({date})</h2>
-        <p className="text-caption text-copy">Teacher check-in is recorded once per working day and can be corrected here.</p>
+        <p className="text-caption text-copy">
+          Teacher check-in is recorded once per working day and can be corrected here.
+        </p>
       </div>
       {closed && (
         <p className="mx-4 mb-4 rounded-control border border-line bg-subtle px-3 py-2 text-caption text-copy sm:mx-5">
@@ -264,7 +316,9 @@ function TeacherCheckIns({
             <CorrectLink to={correctPath(teacher)} name={teacher.name} />
           </li>
         ))}
-        {rows.length === 0 && <li className="p-6 text-center text-body text-muted">This school has no active teachers.</li>}
+        {rows.length === 0 && (
+          <li className="p-6 text-center text-body text-muted">This school has no active teachers.</li>
+        )}
       </ul>
 
       <div className="hidden overflow-x-auto md:block">
@@ -345,7 +399,11 @@ const checkInModified = (teacher: Teacher, record: CheckIn | null) =>
 
 function CorrectLink({ to, name }: { to: string; name: string }) {
   return (
-    <Link to={to} aria-label={`Correct check-in for ${name}`} className={buttonClasses({ variant: 'soft', size: 'sm' })}>
+    <Link
+      to={to}
+      aria-label={`Correct check-in for ${name}`}
+      className={buttonClasses({ variant: 'soft', size: 'sm' })}
+    >
       Correct
     </Link>
   )

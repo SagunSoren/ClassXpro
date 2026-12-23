@@ -27,12 +27,12 @@ export function TextField({ label, icon, trailing, labelAction, error, id, class
         {labelAction}
       </div>
       <div
-        className={`flex h-control-lg items-center gap-2 rounded-control border bg-surface pr-2.5 transition-[border-color,box-shadow] focus-within:border-link focus-within:shadow-modal ${error ? 'border-danger' : 'border-line-subtle'} ${icon ? 'pl-2.5' : 'pl-5'}`}
+        className={`flex h-control-lg items-center gap-2 rounded-control border bg-surface pr-2.5 has-[input:disabled]:bg-subtle transition-[border-color,box-shadow] focus-within:border-link focus-within:shadow-modal ${error ? 'border-danger' : 'border-line-subtle'} ${icon ? 'pl-2.5' : 'pl-5'}`}
       >
         {icon && <span className="flex size-6 shrink-0 items-center justify-center">{icon}</span>}
         <input
           id={inputId}
-          className="h-full min-w-0 flex-1 bg-transparent text-body text-ink outline-none placeholder:text-muted"
+          className="h-full min-w-0 flex-1 bg-transparent text-body text-ink outline-none placeholder:text-muted disabled:cursor-not-allowed disabled:text-copy"
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           {...props}

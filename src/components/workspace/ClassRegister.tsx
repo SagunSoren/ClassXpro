@@ -3,7 +3,7 @@ import { classRecord, studentMark, useAttendanceVersion } from '../../data/atten
 import type { SchoolClass } from '../../data/classStore'
 import { noSchoolReason, type Holiday, type WeekDay } from '../../data/holidayStore'
 import { todayIso } from '../../data/schoolDay'
-import type { Student } from '../../data/studentStore'
+import { compareRolls, type Student } from '../../data/studentStore'
 import type { Teacher } from '../../data/teacherStore'
 
 export type Mark = 'P' | 'A' | 'H' | '-'
@@ -54,7 +54,7 @@ export function useRegister(
     })
     const rows = students
       .filter((s) => s.classId === cls.id)
-      .sort((a, b) => a.roll - b.roll)
+      .sort((a, b) => compareRolls(a.roll, b.roll))
       .map((s) => {
         const marks = dates.map((d, i): Mark => {
           const state = dayStates[i]
@@ -71,6 +71,12 @@ export function useRegister(
 
 const longDate = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+
+
+const dayLetters = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
+const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+/** Day of the week (0 = Sunday) for an ISO date like 2026-12-23. */
+const weekdayOf = (iso: string) => new Date(`${iso}T00:00:00`).getDay()
 
 /**
  * The register grid. With `onToggle`, school days up to today become buttons:
@@ -91,7 +97,7 @@ export function RegisterTable({
     <div className="overflow-x-auto border-t-[0.5px] border-line">
       <table className="w-full border-collapse text-center text-caption text-copy">
         <thead className="border-b-[0.5px] border-line bg-canvas">
-          <tr className="h-10">
+          <tr className="h-14">
             <th className="sticky left-0 z-10 min-w-[120px] bg-canvas pl-4 text-left font-semibold sm:pl-5.5">Name</th>
             {register.dates.map((d, i) => (
               <th
@@ -99,7 +105,14 @@ export function RegisterTable({
                 className={`min-w-6 px-0.5 text-body font-normal text-ink ${d === highlightDate ? 'font-semibold text-link' : ''}`}
                 aria-current={d === highlightDate ? 'date' : undefined}
               >
+                <span
+                  aria-hidden="true"
+                  className={`block text-caption font-bold ${weekdayOf(d) === 0 ? 'text-danger' : 'text-copy'}`}
+                >
+                  {dayLetters[weekdayOf(d)]}
+                </span>
                 {i + 1}
+                <span className="sr-only">, {dayNames[weekdayOf(d)]}</span>
               </th>
             ))}
             <th className="px-3 font-semibold">Total</th>

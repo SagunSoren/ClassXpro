@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { notifySuccess } from '../ui/notify'
 import { addHolidays, type Holiday } from '../../data/holidayStore'
 import { Button } from '../ui/Button'
 import { Dialog } from '../ui/Dialog'
@@ -43,6 +44,7 @@ export function AddHolidayDialog({
         description: description.trim(),
       },
     ])
+    notifySuccess('Holiday Added', `Holiday ${n} was added.`)
     onClose()
   }
 

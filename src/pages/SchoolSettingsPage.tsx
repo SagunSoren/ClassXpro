@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { notifySuccess } from '../components/ui/notify'
 import { useParams } from 'react-router'
 import { PageHeader } from '../components/layout/AppShell'
 import { SchoolShell } from '../components/layout/SchoolShell'
@@ -21,10 +22,10 @@ import { SchoolNotFound } from './SchoolWorkspacePage'
 // Built from a screenshot (Figma's API limit was reached), so spacing is scaled
 // from that image rather than read from the design file.
 
-const reminderOptions = Array.from({ length: 7 }, (_, i) => {
-  const n = i + 1
-  return { value: String(n), label: `Every ${n} day${n === 1 ? '' : 's'}${n === defaultReminderDays ? ' (default)' : ''}` }
-})
+const reminderOptions = Array.from({ length: 8 }, (_, n) => ({
+  value: String(n),
+  label: `${n === 0 ? 'Never' : `Every ${n} day${n === 1 ? '' : 's'}`}${n === defaultReminderDays ? ' (default)' : ''}`,
+}))
 
 /** /schools/:code/workspace/settings */
 export function SchoolSettingsPage() {
@@ -49,7 +50,6 @@ function SettingsForm({ school }: { school: School }) {
   const [year, setYear] = useState(saved?.academicYear ?? school.academicYear)
   const [reminderDays, setReminderDays] = useState(String(saved?.reminderDays ?? defaultReminderDays))
   const [offDays, setOffDays] = useState<WeekDay[]>(savedOffDays)
-  const [justSaved, setJustSaved] = useState(false)
 
   const yearOptions = academicYearOptions(school.academicYear).map((y) => ({ value: y, label: y }))
   if (!yearOptions.some((o) => o.value === year)) yearOptions.unshift({ value: year, label: year })
@@ -57,14 +57,12 @@ function SettingsForm({ school }: { school: School }) {
   // Any edit hides the "saved" message until the next save.
   const edited = <T,>(set: (v: T) => void) => (v: T) => {
     set(v)
-    setJustSaved(false)
   }
   const logoChanged = upload.logo !== school.logo
-  if (logoChanged && justSaved) setJustSaved(false)
 
   return (
     <form
-      className="mt-6 flex max-w-[675px] flex-col gap-6 rounded-card border border-line bg-surface p-4 sm:p-4.5"
+      className="mt-8 flex w-full flex-col gap-6"
       onSubmit={(e) => {
         e.preventDefault()
         // TODO: call the backend instead of the in-memory stores.
@@ -73,12 +71,12 @@ function SettingsForm({ school }: { school: School }) {
           updateSchool(school.code, { logo: upload.logo })
         }
         saveCalendarSettings(school.code, { academicYear: year, offDays, reminderDays: Number(reminderDays) })
-        setJustSaved(true)
+        notifySuccess('School Settings Updated', `School settings for ${school.name} were updated.`)
       }}
     >
-      <LogoPicker upload={upload} />
+      <LogoPicker upload={upload} white />
 
-      <div className="grid gap-4 sm:grid-cols-2 sm:gap-6">
+      <div className="grid gap-4 sm:grid-cols-2 sm:gap-x-8">
         <Select
           label="Academic Year"
           showLabel
@@ -87,7 +85,7 @@ function SettingsForm({ school }: { school: School }) {
           onChange={(e) => edited(setYear)(e.target.value)}
         />
         <Select
-          label={`Absence Reminder Repeat Days (Default ${defaultReminderDays})`}
+          label="Absence Reminder Repeat Days"
           showLabel
           options={reminderOptions}
           value={reminderDays}
@@ -97,10 +95,7 @@ function SettingsForm({ school }: { school: School }) {
 
       <WeekDayToggles value={offDays} onChange={edited(setOffDays)} />
 
-      <div className="flex flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center sm:justify-end sm:gap-4">
-        <p role="status" className="text-center text-caption text-success sm:text-right">
-          {justSaved ? 'School settings saved.' : ''}
-        </p>
+      <div className="mt-1 flex flex-col-reverse items-stretch gap-2 border-t border-line-strong/40 pt-9 sm:flex-row sm:items-center sm:justify-end sm:gap-4">
         <Button type="submit" size="lg">
           Save School Settings
         </Button>

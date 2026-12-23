@@ -4,6 +4,7 @@ import { PageHeader } from '../components/layout/AppShell'
 import { SchoolShell, workspacePath } from '../components/layout/SchoolShell'
 import { BackLink } from '../components/ui/BackLink'
 import { MonthField, RegisterTable, registerLegend, useRegister } from '../components/workspace/ClassRegister'
+import { notifySuccess } from '../components/ui/notify'
 import { correctMark } from '../data/attendanceStore'
 import { classLabel, useClasses } from '../data/classStore'
 import { useHolidays, useOffDays } from '../data/holidayStore'
@@ -31,7 +32,6 @@ export function CorrectAttendancePage() {
   const asked = params.get('date') ?? ''
   const date = /^\d{4}-\d{2}-\d{2}$/.test(asked) && asked <= todayIso() ? asked : todayIso()
   const [month, setMonth] = useState(date.slice(0, 7))
-  const [lastChange, setLastChange] = useState('')
 
   const cls = classes.find((c) => c.id === classId)
   // For now every class shows a register: a class with no students yet borrows the
@@ -46,7 +46,8 @@ export function CorrectAttendancePage() {
 
   if (!school) return <SchoolNotFound />
   const base = workspacePath(school.code, 'attendance')
-  const backPath = `${base}?date=${date}`
+  const fromClass = params.get('class')
+  const backPath = `${base}?date=${date}${fromClass ? `&class=${encodeURIComponent(fromClass)}` : ''}`
 
   const toggle = (studentId: string, day: string, next: 'P' | 'A') => {
     if (!cls) return
@@ -54,7 +55,7 @@ export function CorrectAttendancePage() {
     correctMark(cls.id, studentId, day, next)
     const name = students.find((s) => s.id === studentId)?.name
     const when = new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
-    setLastChange(`Saved: ${name} marked ${next === 'P' ? 'present' : 'absent'} on ${when}.`)
+    notifySuccess('Attendance Updated', `Attendance for ${name} on ${when} was updated to ${next === 'P' ? 'present' : 'absent'}.`)
   }
 
   return (
@@ -89,10 +90,6 @@ export function CorrectAttendancePage() {
           <RegisterTable register={register} highlightDate={date} onToggle={toggle} />
         )}
       </section>
-
-      <p role="status" className="mt-3 min-h-5 text-caption text-success">
-        {lastChange}
-      </p>
     </SchoolShell>
   )
 }

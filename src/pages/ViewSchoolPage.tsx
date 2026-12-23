@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { notifySuccess } from '../components/ui/notify'
 import { Link, useParams } from 'react-router'
 import arrowRightWhiteIcon from '../assets/icons/arrow-right-white.svg'
 import editIcon from '../assets/icons/edit-dark.svg'
@@ -42,6 +43,7 @@ function SchoolDetails({ school }: { school: School }) {
 
   function confirmStatusChange() {
     setSchoolStatus(school.code, isActive ? 'inactive' : 'active')
+    notifySuccess(isActive ? 'School Deactivated' : 'School Activated', `School ${school.name} was ${isActive ? 'deactivated' : 'activated'}.`)
     setConfirming(false)
   }
 
@@ -98,7 +100,7 @@ function SchoolDetails({ school }: { school: School }) {
         <DetailCard title="School Profile" className="lg:min-h-68.5">
           <DetailFields>
             <DetailField label="Contact Person">{school.contactPerson}</DetailField>
-            <DetailField label="Phone">{school.phone}</DetailField>
+            <DetailField label="Phone">{school.phone || '—'}</DetailField>
             <DetailField label="Email">{school.email}</DetailField>
             <DetailField label="Weekly Off Days">{school.weeklyOffDays}</DetailField>
             <DetailField label="Address">{school.address}</DetailField>
@@ -110,7 +112,7 @@ function SchoolDetails({ school }: { school: School }) {
             <SummaryRow label="Classes & Sections" value={school.summary.classesAndSections} />
             <SummaryRow label="Teachers" value={school.summary.teachers} />
             <SummaryRow label="Students" value={school.summary.students} />
-            <SummaryRow label="Absence Reminder Days" value={school.summary.absenceReminderDays} />
+            <SummaryRow label="Absence Reminder Days" value={school.summary.absenceReminderDays || 'Never'} />
           </dl>
         </DetailCard>
       </div>
@@ -200,7 +202,7 @@ function SchoolDetails({ school }: { school: School }) {
   )
 }
 
-function SummaryRow({ label, value }: { label: string; value: number }) {
+function SummaryRow({ label, value }: { label: string; value: number | string }) {
   return (
     <div className="flex h-10.5 items-center justify-between border-b border-line text-body-sm last:border-b-0">
       <dt className="text-copy">{label}</dt>

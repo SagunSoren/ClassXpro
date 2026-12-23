@@ -1,4 +1,5 @@
 import { useNavigate, useParams } from 'react-router'
+import { notifySuccess } from '../components/ui/notify'
 import { AppShell, PageHeader } from '../components/layout/AppShell'
 import { PrincipalForm } from '../components/principals/PrincipalForm'
 import { BackLink } from '../components/ui/BackLink'
@@ -40,12 +41,14 @@ export function EditPrincipalPage() {
         key={principal.email}
         initialValues={{ schoolCode: school.code, name: principal.name, email: principal.email }}
         withPassword={false}
+        plain
         currentEmail={principal.email}
         submitLabel="Save Changes"
         cancelTo={detailsPath}
         onSubmit={(v) => {
           // TODO: send to the backend instead of the in-memory store.
           updatePrincipal(principal.email, v.schoolCode, { name: v.name, email: v.email })
+          notifySuccess('Principal Updated', `Principal ${v.name} was updated.`)
           navigate(principalPath(v.email))
         }}
       />

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { notifySuccess } from '../components/ui/notify'
 import { Link, useParams } from 'react-router'
 import plusCircleIcon from '../assets/icons/plus-circle.svg'
 import { PageHeader } from '../components/layout/AppShell'
@@ -156,7 +157,6 @@ function CalendarSettingsCard({ schoolCode, defaultYear }: { schoolCode: string;
   const saved = useCalendarSettings(schoolCode)
   const [year, setYear] = useState(saved?.academicYear ?? defaultYear)
   const [offDays, setOffDays] = useState<WeekDay[]>(saved?.offDays ?? ['Sunday'])
-  const [justSaved, setJustSaved] = useState(false)
 
   const yearOptions = academicYearOptions(defaultYear).map((y) => ({
     value: y,
@@ -176,7 +176,6 @@ function CalendarSettingsCard({ schoolCode, defaultYear }: { schoolCode: string;
         value={year}
         onChange={(e) => {
           setYear(e.target.value)
-          setJustSaved(false)
         }}
         className="w-full sm:w-[178px]"
       />
@@ -187,21 +186,17 @@ function CalendarSettingsCard({ schoolCode, defaultYear }: { schoolCode: string;
           className="sm:w-[115px]"
           onClick={() => {
             saveCalendarSettings(schoolCode, { academicYear: year, offDays })
-            setJustSaved(true)
+            notifySuccess('Calendar Updated', 'Holiday calendar was updated.')
           }}
         >
           Save Calendar
         </Button>
-        <p role="status" className="min-h-4 text-caption text-success">
-          {justSaved ? 'Calendar saved.' : ''}
-        </p>
       </div>
 
       <WeekDayToggles
         value={offDays}
         onChange={(days) => {
           setOffDays(days)
-          setJustSaved(false)
         }}
         className="sm:col-span-2"
       />
