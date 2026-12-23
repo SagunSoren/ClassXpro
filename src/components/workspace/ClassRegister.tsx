@@ -24,7 +24,21 @@ const markStyles: Record<Mark, string> = {
 
 export const registerLegend = 'P: Present · A: Absent · H: Holiday/Off · -: Not taken'
 
-/** One month of marks for a class, built from the sample records plus any corrections. */
+/** Every date of a month, e.g. "2026-12" → 2026-12-01 … 2026-12-31. */
+export function monthDates(month: string) {
+  const [y, m] = month.split('-').map(Number)
+  const dayCount = new Date(Date.UTC(y, m, 0)).getUTCDate()
+  return Array.from({ length: dayCount }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`)
+}
+
+/** Monday to Sunday of the week that contains `date`. */
+export function weekDates(date: string) {
+  const d = new Date(`${date}T00:00:00Z`)
+  const monday = new Date(d.getTime() - ((d.getUTCDay() + 6) % 7) * 86_400_000)
+  return Array.from({ length: 7 }, (_, i) => new Date(monday.getTime() + i * 86_400_000).toISOString().slice(0, 10))
+}
+
+/** Marks for a class over the given dates, built from the sample records plus any corrections. */
 export function useRegister(
   cls: SchoolClass | undefined,
   data: {
@@ -34,16 +48,15 @@ export function useRegister(
     holidays: readonly Holiday[]
     offDays: readonly WeekDay[]
   },
-  month: string,
+  dates: readonly string[],
 ): Register | null {
   const version = useAttendanceVersion()
   const { classes, students, teachers, holidays, offDays } = data
+  const dateKey = dates.join(',')
   return useMemo(() => {
     void version // recompute when a correction is saved
     if (!cls) return null
-    const [y, m] = month.split('-').map(Number)
-    const dayCount = new Date(Date.UTC(y, m, 0)).getUTCDate()
-    const dates = Array.from({ length: dayCount }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`)
+    const dates = dateKey.split(',')
     const classIndex = classes.indexOf(cls)
     const teacher = teachers.find((t) => t.classIds.includes(cls.id))?.name
     const today = todayIso()
@@ -66,12 +79,11 @@ export function useRegister(
         return { student: s, marks, present, taken, percent: taken ? Math.round((present / taken) * 100) : null }
       })
     return { dates, dayStates, rows }
-  }, [cls, classes, students, teachers, holidays, offDays, month, version])
+  }, [cls, classes, students, teachers, holidays, offDays, dateKey, version])
 }
 
 const longDate = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
-
 
 const dayLetters = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
@@ -99,7 +111,7 @@ export function RegisterTable({
         <thead className="border-b-[0.5px] border-line bg-canvas">
           <tr className="h-14">
             <th className="sticky left-0 z-10 min-w-[120px] bg-canvas pl-4 text-left font-semibold sm:pl-5.5">Name</th>
-            {register.dates.map((d, i) => (
+            {register.dates.map((d) => (
               <th
                 key={d}
                 className={`min-w-6 px-0.5 text-body font-normal text-ink ${d === highlightDate ? 'font-semibold text-link' : ''}`}
@@ -109,9 +121,10 @@ export function RegisterTable({
                   aria-hidden="true"
                   className={`block text-caption font-bold ${weekdayOf(d) === 0 ? 'text-danger' : 'text-copy'}`}
                 >
-                  {dayLetters[weekdayOf(d)]}
+                {/* A single day (daily report) has room for the full name. */}
+                  {register.dates.length === 1 ? dayNames[weekdayOf(d)] : dayLetters[weekdayOf(d)]}
                 </span>
-                {i + 1}
+                {Number(d.slice(8))}
                 <span className="sr-only">, {dayNames[weekdayOf(d)]}</span>
               </th>
             ))}

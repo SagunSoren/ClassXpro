@@ -3,7 +3,7 @@ import { useParams, useSearchParams } from 'react-router'
 import { PageHeader } from '../components/layout/AppShell'
 import { SchoolShell, workspacePath } from '../components/layout/SchoolShell'
 import { BackLink } from '../components/ui/BackLink'
-import { MonthField, RegisterTable, registerLegend, useRegister } from '../components/workspace/ClassRegister'
+import { MonthField, RegisterTable, monthDates, registerLegend, useRegister } from '../components/workspace/ClassRegister'
 import { notifySuccess } from '../components/ui/notify'
 import { correctMark } from '../data/attendanceStore'
 import { classLabel, useClasses } from '../data/classStore'
@@ -42,7 +42,7 @@ export function CorrectAttendancePage() {
         .filter((s) => s.classId === students[0]?.classId)
         .map((s) => ({ ...s, classId: cls.id }))
     : students
-  const register = useRegister(cls, { classes, students: shown, teachers, holidays, offDays }, month)
+  const register = useRegister(cls, { classes, students: shown, teachers, holidays, offDays }, monthDates(month))
 
   if (!school) return <SchoolNotFound />
   const base = workspacePath(school.code, 'attendance')

@@ -2,7 +2,14 @@ import { useId, useState } from 'react'
 import { useParams } from 'react-router'
 import { PageHeader } from '../components/layout/AppShell'
 import { SchoolShell } from '../components/layout/SchoolShell'
-import { MonthField, RegisterTable, registerLegend, useRegister } from '../components/workspace/ClassRegister'
+import {
+  MonthField,
+  RegisterTable,
+  monthDates,
+  registerLegend,
+  useRegister,
+  weekDates,
+} from '../components/workspace/ClassRegister'
 import { DownloadIcon } from '../components/workspace/WorkspaceParts'
 import { Button } from '../components/ui/Button'
 import { Select } from '../components/ui/Select'
@@ -18,11 +25,19 @@ import { SchoolNotFound } from './SchoolWorkspacePage'
 // from that image rather than read from the design file.
 
 const reportTypes = [
-  { value: 'register', label: 'Monthly Class Register' },
-  { value: 'daily', label: 'Daily Report' },
-  { value: 'student', label: 'Student Report' },
-  { value: 'teacher', label: 'Teacher Attendance' },
-]
+  { value: 'monthly', label: 'Monthly Class Report' },
+  { value: 'weekly', label: 'Weekly Class Report' },
+  { value: 'daily', label: 'Daily Class Report' },
+] as const
+type ReportType = (typeof reportTypes)[number]['value']
+
+const shortDate = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
 
 /** /schools/:code/workspace/reports */
 export function ReportsPage() {
@@ -33,17 +48,23 @@ export function ReportsPage() {
   const holidays = useHolidays(school?.code)
   const offDays = useOffDays(school?.code)
   const monthId = useId()
-  const [type, setType] = useState('register')
+  const dateId = useId()
+  const [type, setType] = useState<ReportType>('monthly')
   const [month, setMonth] = useState(() => todayIso().slice(0, 7))
+  const [day, setDay] = useState(todayIso)
   // Start on the first class that has students, so the register isn't empty.
   const [classChoice, setClassChoice] = useState<string | null>(null)
   const defaultClass = classes.find((c) => students.some((s) => s.classId === c.id)) ?? classes[0]
   const cls = classes.find((c) => c.id === classChoice) ?? defaultClass
 
-  const register = useRegister(cls, { classes, students, teachers, holidays, offDays }, month)
+  const dates = type === 'monthly' ? monthDates(month) : type === 'weekly' ? weekDates(day) : [day]
+  const register = useRegister(cls, { classes, students, teachers, holidays, offDays }, dates)
 
   if (!school) return <SchoolNotFound />
-  const title = cls ? `Monthly Class Register — Class ${classLabel(cls)} (${month})` : 'Monthly Class Register'
+  const period =
+    type === 'monthly' ? month : type === 'weekly' ? `${shortDate(dates[0])} – ${shortDate(dates[6])}` : shortDate(day)
+  const reportName = reportTypes.find((r) => r.value === type)!.label
+  const title = cls ? `${reportName} — Class ${classLabel(cls)} (${period})` : reportName
 
   const exportCsv = () => {
     if (!register || !cls) return
@@ -61,7 +82,7 @@ export function ReportsPage() {
     const url = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }))
     const a = document.createElement('a')
     a.href = url
-    a.download = `${school.code}-register-${cls.id}-${month}.csv`
+    a.download = `${school.code}-${type}-report-${cls.id}-${type === 'monthly' ? month : type === 'weekly' ? `week-of-${dates[0]}` : day}.csv`
     a.click()
     URL.revokeObjectURL(url)
   }
@@ -70,9 +91,9 @@ export function ReportsPage() {
     <SchoolShell school={school}>
       <PageHeader
         title="Attendance Reports"
-        description="Generate daily, monthly register, student, and teacher attendance reports and export to Excel."
+        description="Generate monthly, weekly and daily class attendance reports and export to Excel."
         actions={
-          <Button size="lg" className="w-full sm:w-auto" onClick={exportCsv} disabled={type !== 'register' || !register?.rows.length}>
+          <Button size="lg" className="w-full sm:w-auto" onClick={exportCsv} disabled={!register?.rows.length}>
             <DownloadIcon />
             Export Excel
           </Button>
@@ -83,9 +104,9 @@ export function ReportsPage() {
         <Select
           label="Report Type"
           showLabel
-          options={reportTypes}
+          options={[...reportTypes]}
           value={type}
-          onChange={(e) => setType(e.target.value)}
+          onChange={(e) => setType(e.target.value as ReportType)}
           className="sm:w-[236px]"
         />
         <Select
@@ -94,32 +115,42 @@ export function ReportsPage() {
           options={classes.map((c) => ({ value: c.id, label: classLabel(c) }))}
           value={cls?.id ?? ''}
           onChange={(e) => setClassChoice(e.target.value)}
-          disabled={type !== 'register'}
           className="sm:w-[95px]"
         />
-        <MonthField id={monthId} value={month} onChange={setMonth} disabled={type !== 'register'} />
+        {type === 'monthly' ? (
+          <MonthField id={monthId} value={month} onChange={setMonth} />
+        ) : (
+          <div className="flex flex-col gap-1">
+            <label htmlFor={dateId} className="text-body font-medium text-copy">
+              {type === 'weekly' ? 'Any Day in the Week' : 'Date'}
+            </label>
+            <input
+              id={dateId}
+              type="date"
+              value={day}
+              max={todayIso()}
+              // Clearing the field would leave no date to show, so ignore that.
+              onChange={(e) => e.target.value && setDay(e.target.value)}
+              className="h-control-lg w-full rounded-control border border-line-subtle bg-surface px-3 text-body text-ink outline-none focus:border-link sm:w-[180px]"
+            />
+          </div>
+        )}
       </div>
 
-      {type !== 'register' ? (
-        <section className="mt-6 rounded-card border border-line bg-surface p-6 text-center text-body text-muted">
-          {reportTypes.find((r) => r.value === type)?.label} is not built yet.
-        </section>
-      ) : (
-        <section className="mt-6 overflow-hidden rounded-card border border-line bg-surface">
-          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-5 sm:px-5.5 sm:py-6">
-            <h2 className="text-subheading font-semibold text-ink">{title}</h2>
-            <p className="text-micro text-copy">{registerLegend}</p>
-          </div>
+      <section className="mt-6 overflow-hidden rounded-card border border-line bg-surface">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-5 sm:px-5.5 sm:py-6">
+          <h2 className="text-subheading font-semibold text-ink">{title}</h2>
+          <p className="text-micro text-copy">{registerLegend}</p>
+        </div>
 
-          {!register || register.rows.length === 0 ? (
-            <p className="border-t-[0.5px] border-line p-6 text-center text-body text-muted">
-              {cls ? `No students in class ${classLabel(cls)} yet.` : 'This school has no classes yet.'}
-            </p>
-          ) : (
-            <RegisterTable register={register} />
-          )}
-        </section>
-      )}
+        {!register || register.rows.length === 0 ? (
+          <p className="border-t-[0.5px] border-line p-6 text-center text-body text-muted">
+            {cls ? `No students in class ${classLabel(cls)} yet.` : 'This school has no classes yet.'}
+          </p>
+        ) : (
+          <RegisterTable register={register} />
+        )}
+      </section>
     </SchoolShell>
   )
 }
