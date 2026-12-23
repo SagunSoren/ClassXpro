@@ -18,9 +18,51 @@ export type Teacher = {
 
 /** Sample teachers given to every school until real data exists. */
 const sampleTeachers: Teacher[] = [
-  { id: 'rohit-verma', name: 'Rohit Verma', email: 'rohit.verma@abcpublic.edu', phone: '9810011001', classIds: ['1-A'], status: 'active' },
-  { id: 'suresh-menon', name: 'Suresh Menon', email: 'suresh.menon@abcpublic.edu', phone: '9810011002', classIds: ['1-A', '1-B', '5-A'], status: 'active' },
-  { id: 'vani-kapoor', name: 'Vani Kapoor', email: 'vani.kapoor@abcpublic.edu', phone: '9810011003', classIds: [], status: 'inactive' },
+  {
+    id: 'rohit-verma',
+    name: 'Rohit Verma',
+    email: 'rohit.verma@abcpublic.edu',
+    phone: '9810011001',
+    classIds: ['1-A'],
+    status: 'active',
+  },
+  {
+    id: 'suresh-menon',
+    name: 'Suresh Menon',
+    email: 'suresh.menon@abcpublic.edu',
+    phone: '9810011002',
+    classIds: ['1-A', '1-B', '5-A'],
+    status: 'active',
+  },
+  {
+    id: 'vani-kapoor',
+    name: 'Vani Kapoor',
+    email: 'vani.kapoor@abcpublic.edu',
+    phone: '9810011003',
+    classIds: [],
+    status: 'inactive',
+  },
+  {
+    id: 'anita-desai',
+    name: 'Anita Desai',
+    email: 'anita.desai@abcpublic.edu',
+    phone: '9810011004',
+    classIds: ['5-A'],
+    status: 'active',
+    designation: 'TGT',
+    subjects: ['Mathematics'],
+  },
+  // Sample teacher with low attendance (see attendanceStore).
+  {
+    id: 'imran-khan',
+    name: 'Imran Khan',
+    email: 'imran.khan@abcpublic.edu',
+    phone: '9810011005',
+    classIds: ['1-B'],
+    status: 'active',
+    designation: 'PGT',
+    subjects: ['Science'],
+  },
 ]
 
 const store = createSchoolListStore(sampleTeachers)
@@ -52,7 +94,11 @@ export function assignClasses(schoolCode: string, pairs: { teacherId: string; cl
 
 /** A unique id from the name: "Anita Desai" → "anita-desai" (or "anita-desai-2" if taken). */
 export function newTeacherId(name: string, existing: readonly Pick<Teacher, 'id'>[]) {
-  const base = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'teacher'
+  const base =
+    name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'teacher'
   let id = base
   for (let n = 2; existing.some((t) => t.id === id); n++) id = `${base}-${n}`
   return id
@@ -73,6 +119,8 @@ export function setClassTeachers(schoolCode: string, classId: string, teacherIds
 /** Point every assignment to a class at its new id after the class is renamed. */
 export function renameClassAssignments(schoolCode: string, from: string, to: string) {
   store.update(schoolCode, (list) =>
-    list.map((t) => (t.classIds.includes(from) ? { ...t, classIds: t.classIds.map((id) => (id === from ? to : id)) } : t)),
+    list.map((t) =>
+      t.classIds.includes(from) ? { ...t, classIds: t.classIds.map((id) => (id === from ? to : id)) } : t,
+    ),
   )
 }

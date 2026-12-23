@@ -158,6 +158,38 @@ const sampleStudents: Student[] = [
       emergencyMobile: '9820011006',
     },
   },
+  {
+    id: 'ADM1007',
+    name: 'Riya Nair',
+    classId: '5-A',
+    roll: '4',
+    status: 'active',
+    guardian: {
+      childRelation: 'Daughter',
+      type: 'Mother',
+      firstName: 'Lakshmi',
+      lastName: 'Nair',
+      mobile: '9820011007',
+      emergencyMobile: '9820011008',
+      email: 'lakshmi.nair@example.com',
+    },
+  },
+  // Sample student with low attendance (see attendanceStore).
+  {
+    id: 'ADM1008',
+    name: 'Arjun Mehta',
+    classId: '5-A',
+    roll: '5',
+    status: 'active',
+    guardian: {
+      childRelation: 'Son',
+      type: 'Father',
+      firstName: 'Vikram',
+      lastName: 'Mehta',
+      mobile: '9820011009',
+      emergencyMobile: '9820011010',
+    },
+  },
 ]
 
 const store = createSchoolListStore(sampleStudents)

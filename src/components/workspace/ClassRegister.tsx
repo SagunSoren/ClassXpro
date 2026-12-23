@@ -22,6 +22,9 @@ const markStyles: Record<Mark, string> = {
   '-': 'text-muted',
 }
 
+/** Attendance below this percentage is shown in bold red. */
+export const lowAttendancePercent = 40
+
 export const registerLegend = 'P: Present · A: Absent · H: Holiday/Off · -: Not taken'
 
 /** Every date of a month, e.g. "2026-12" → 2026-12-01 … 2026-12-31. */
@@ -121,7 +124,7 @@ export function RegisterTable({
                   aria-hidden="true"
                   className={`block text-caption font-bold ${weekdayOf(d) === 0 ? 'text-danger' : 'text-copy'}`}
                 >
-                {/* A single day (daily report) has room for the full name. */}
+                  {/* A single day (daily report) has room for the full name. */}
                   {register.dates.length === 1 ? dayNames[weekdayOf(d)] : dayLetters[weekdayOf(d)]}
                 </span>
                 {Number(d.slice(8))}
@@ -168,7 +171,11 @@ export function RegisterTable({
               <td className="px-3 text-body whitespace-nowrap text-ink">
                 {r.present}/{r.taken}
               </td>
-              <td className="pr-4 pl-2 text-body text-ink sm:pr-5.5">{r.percent === null ? '—' : `${r.percent}%`}</td>
+              <td
+                className={`pr-4 pl-2 text-body sm:pr-5.5 ${r.percent !== null && r.percent < lowAttendancePercent ? 'font-bold text-danger' : 'text-ink'}`}
+              >
+                {r.percent === null ? '—' : `${r.percent}%`}
+              </td>
             </tr>
           ))}
         </tbody>

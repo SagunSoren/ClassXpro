@@ -10,7 +10,7 @@ import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { notifySuccess } from '../components/ui/notify'
 import { SearchInput } from '../components/ui/SearchInput'
 import { StatusDot } from '../components/ui/StatusDot'
-import { monthDates, useRegister } from '../components/workspace/ClassRegister'
+import { lowAttendancePercent, monthDates, useRegister } from '../components/workspace/ClassRegister'
 import { EditClassDialog } from '../components/workspace/EditClassDialog'
 import { SchoolNameLink } from '../components/workspace/WorkspaceParts'
 import { classRecord, useAttendanceVersion } from '../data/attendanceStore'
@@ -28,9 +28,6 @@ import { SchoolNotFound } from './SchoolWorkspacePage'
 /** "9845011221" → "+91 98450 11221" */
 const indianPhone = (digits: string) =>
   /^\d{10}$/.test(digits) ? `+91 ${digits.slice(0, 5)} ${digits.slice(5)}` : digits || '—'
-
-/** Below this, a student's attendance is shown in red. */
-const lowAttendance = 75
 
 /** /schools/:code/workspace/classes/:classId */
 export function ViewClassPage() {
@@ -273,7 +270,11 @@ export function ViewClassPage() {
                       <td className="whitespace-nowrap">{indianPhone(s.guardian?.mobile ?? '')}</td>
                       <td>{r ? `${r.present}/${r.taken}` : '—'}</td>
                       <td
-                        className={`font-semibold ${percent !== null && percent < lowAttendance ? 'text-danger' : 'text-ink'}`}
+                        className={
+                          percent !== null && percent < lowAttendancePercent
+                            ? 'font-bold text-danger'
+                            : 'font-semibold text-ink'
+                        }
                       >
                         {percent === null ? '—' : `${percent}%`}
                       </td>

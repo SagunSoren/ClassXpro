@@ -68,6 +68,8 @@ export function ReportsPage() {
 
   const exportCsv = () => {
     if (!register || !cls) return
+    // Weekday letters (M T W …) above the day numbers, as on screen.
+    const weekdays = ['', '', ...register.dates.map((d) => 'SMTWTFS'[new Date(`${d}T00:00:00Z`).getUTCDay()]), '', '']
     const header = ['Name', 'School ID', ...register.dates.map((d) => String(Number(d.slice(8)))), 'Total', '%']
     const lines = register.rows.map((r) => [
       r.student.name,
@@ -77,7 +79,7 @@ export function ReportsPage() {
       r.percent === null ? '' : `${r.percent}%`,
     ])
     const quote = (v: string) => `"${v.replace(/"/g, '""')}"`
-    const csv = [[title], header, ...lines].map((row) => row.map(quote).join(',')).join('\r\n')
+    const csv = [[title], weekdays, header, ...lines].map((row) => row.map(quote).join(',')).join('\r\n')
     // BOM so Excel reads the "—" correctly.
     const url = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }))
     const a = document.createElement('a')
