@@ -69,3 +69,10 @@ export function setClassTeachers(schoolCode: string, classId: string, teacherIds
     }),
   )
 }
+
+/** Point every assignment to a class at its new id after the class is renamed. */
+export function renameClassAssignments(schoolCode: string, from: string, to: string) {
+  store.update(schoolCode, (list) =>
+    list.map((t) => (t.classIds.includes(from) ? { ...t, classIds: t.classIds.map((id) => (id === from ? to : id)) } : t)),
+  )
+}

@@ -176,3 +176,8 @@ export const rollPattern = /^[A-Za-z0-9][A-Za-z0-9 /-]{0,9}$/
 export function updateStudent(schoolCode: string, id: string, changes: Partial<Omit<Student, 'id'>>) {
   store.update(schoolCode, (list) => list.map((s) => (s.id === id ? { ...s, ...changes } : s)))
 }
+
+/** Move every student of a class to its new id after the class is renamed. */
+export function renameStudentClass(schoolCode: string, from: string, to: string) {
+  store.update(schoolCode, (list) => list.map((s) => (s.classId === from ? { ...s, classId: to } : s)))
+}

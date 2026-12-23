@@ -23,6 +23,7 @@ import { SignInPage } from './pages/SignInPage'
 import { StudentsPage } from './pages/StudentsPage'
 import { TeacherAssignmentsPage } from './pages/TeacherAssignmentsPage'
 import { TeachersPage } from './pages/TeachersPage'
+import { ViewClassPage } from './pages/ViewClassPage'
 import { ViewPrincipalPage } from './pages/ViewPrincipalPage'
 import { ViewSchoolPage } from './pages/ViewSchoolPage'
 
@@ -49,6 +50,7 @@ function App() {
         <Route path="/principals/:email/edit" element={<EditPrincipalPage />} />
         <Route path="/schools/:code/workspace" element={<SchoolWorkspacePage />} />
         <Route path="/schools/:code/workspace/classes" element={<ClassesPage />} />
+        <Route path="/schools/:code/workspace/classes/:classId" element={<ViewClassPage />} />
         <Route path="/schools/:code/workspace/teachers" element={<TeachersPage />} />
         <Route path="/schools/:code/workspace/students" element={<StudentsPage />} />
         <Route path="/schools/:code/workspace/assignments" element={<TeacherAssignmentsPage />} />
@@ -59,7 +61,6 @@ function App() {
         <Route path="/schools/:code/workspace/:section" element={<SchoolSectionPage />} />
 
         {/* Not built yet */}
-        <Route path="/schools/:code/workspace/classes/:classId" element={<SchoolSectionPage title="View Class" />} />
         <Route path="/schools/:code/workspace/teachers/new" element={<AddTeacherPage />} />
         <Route path="/schools/:code/workspace/teachers/:teacherId" element={<ViewTeacherPage />} />
         <Route path="/schools/:code/workspace/teachers/:teacherId/edit" element={<AddTeacherPage />} />
