@@ -1,11 +1,10 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import eyeIcon from '../assets/icons/eye.svg'
-import lockIcon from '../assets/icons/lock.svg'
-import mailIcon from '../assets/icons/mail.svg'
+import keyIcon from '../assets/icons/key-primary.svg'
 import { AuthLayout } from '../components/AuthLayout'
 import { Alert } from '../components/ui/Alert'
-import { Button } from '../components/ui/Button'
+import { Button, buttonClasses } from '../components/ui/Button'
 import { TextField } from '../components/ui/TextField'
 
 export type SignInCredentials = { email: string; password: string }
@@ -28,11 +27,12 @@ export function SignInPage({ onSignIn }: SignInPageProps) {
     const trimmedEmail = email.trim()
 
     if (!trimmedEmail) {
-      setError('Please enter your email address.')
+      setError('Please enter your email address or School ID.')
       emailRef.current?.focus()
       return
     }
-    if (!/^[^\s@]+@[^\s@]+$/.test(trimmedEmail)) {
+    // Anything with an @ is treated as an email; otherwise it's a School ID.
+    if (trimmedEmail.includes('@') && !/^[^\s@]+@[^\s@]+$/.test(trimmedEmail)) {
       setError('Please enter a valid email address.')
       emailRef.current?.focus()
       return
@@ -49,10 +49,10 @@ export function SignInPage({ onSignIn }: SignInPageProps) {
 
   return (
     <AuthLayout>
-      <h1 className="text-heading font-semibold text-ink">Sign in to your account</h1>
-      <p className="mt-0.5 text-body text-muted">Enter your Super Admin or Principal credentials to continue.</p>
+      <h1 className="text-title font-medium tracking-tight text-ink">Sign in to ClassXpro</h1>
+      <p className="mt-1 text-body text-copy">Daily attendance, classes, and school reports</p>
 
-      <form noValidate onSubmit={handleSubmit} className="mt-6 flex flex-col">
+      <form noValidate onSubmit={handleSubmit} className="mt-7 flex flex-col">
         {error && (
           <div className="mb-5">
             <Alert>{error}</Alert>
@@ -61,15 +61,14 @@ export function SignInPage({ onSignIn }: SignInPageProps) {
 
         <TextField
           ref={emailRef}
-          label="Email address"
-          type="email"
+          label="Email address or School ID"
+          type="text"
           name="email"
-          autoComplete="email"
-          placeholder="admin@admin.com"
+          autoComplete="username"
+          placeholder="name@school.edu or School ID"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           aria-invalid={error?.includes('email') || undefined}
-          icon={<img src={mailIcon} alt="" />}
         />
 
         <TextField
@@ -83,12 +82,6 @@ export function SignInPage({ onSignIn }: SignInPageProps) {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           aria-invalid={error?.includes('password') || undefined}
-          icon={<img src={lockIcon} alt="" />}
-          labelAction={
-            <Link to="/forgot-password" className="text-caption font-medium text-link hover:underline">
-              Forgot password?
-            </Link>
-          }
           trailing={
             <button
               type="button"
@@ -102,9 +95,16 @@ export function SignInPage({ onSignIn }: SignInPageProps) {
           }
         />
 
-        <Button type="submit" className="mt-6 self-start">
+        <Button type="submit" size="lg" className="mt-6 w-full">
           Sign In
         </Button>
+        <Link
+          to="/forgot-password"
+          className={`${buttonClasses({ variant: 'secondary', size: 'lg' })} mt-3 w-full text-ink`}
+        >
+          <img src={keyIcon} alt="" className="size-6" />
+          Forgot password?
+        </Link>
       </form>
     </AuthLayout>
   )

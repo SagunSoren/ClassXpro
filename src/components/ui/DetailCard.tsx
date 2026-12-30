@@ -18,13 +18,13 @@ export function DetailCard({
   if (variant === 'plain')
     return (
       <section className={className}>
-        <h2 className="border-b border-line-strong/40 pb-3 text-body font-semibold text-ink">{title}</h2>
+        <h2 className="border-b border-line-strong/40 pb-3 text-subheading font-semibold text-ink">{title}</h2>
         {children}
       </section>
     )
   return (
     <section className={`rounded-card border border-line bg-surface px-5 pt-5 pb-6 sm:px-6 ${className}`}>
-      <h2 className="text-body font-semibold text-ink">{title}</h2>
+      <h2 className="text-subheading font-semibold text-ink">{title}</h2>
       {children}
     </section>
   )
@@ -35,11 +35,22 @@ export function DetailFields({ children }: { children: ReactNode }) {
   return <dl className="mt-5 grid gap-x-6 gap-y-5 sm:grid-cols-2 sm:gap-y-7">{children}</dl>
 }
 
-export function DetailField({ label, children }: { label: string; children: ReactNode }) {
+export function DetailField({
+  label,
+  children,
+  wide = false,
+}: {
+  label: string
+  children: ReactNode
+  /** Spans both columns and wraps instead of cutting off, for long values like addresses. */
+  wide?: boolean
+}) {
   return (
-    <div className="min-w-0">
-      <dt className="text-caption text-copy">{label}</dt>
-      <dd className="mt-1 truncate text-caption font-medium text-ink-strong">{children}</dd>
+    <div className={`min-w-0 ${wide ? 'sm:col-span-2' : ''}`}>
+      <dt className="text-body text-copy">{label}</dt>
+      <dd className={`mt-1 text-label font-medium text-ink-strong ${wide ? 'break-words' : 'truncate'}`}>
+        {children}
+      </dd>
     </div>
   )
 }

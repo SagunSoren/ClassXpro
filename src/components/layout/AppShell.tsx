@@ -14,12 +14,22 @@ import { toggleSidebar, useDrawerBehaviour, useIsDesktop, useSidebarCollapsed } 
 
 // TODO: replace with the signed-in user once authentication exists.
 
-const navItems = [
-  { to: '/dashboard', label: 'Dashboard', icon: navDashboardIcon },
-  { to: '/schools', label: 'School Management', icon: navSchoolIcon },
-  { to: '/principals', label: 'Principal Management', icon: navPrincipalsIcon },
-  { to: '/profile', label: 'My Profile', icon: navProfileIcon },
-  { to: '/settings', label: 'Account Settings', icon: navSettingsIcon },
+const navSections = [
+  {
+    heading: 'Main Menu',
+    items: [
+      { to: '/dashboard', label: 'Dashboard', icon: navDashboardIcon },
+      { to: '/schools', label: 'School Management', icon: navSchoolIcon },
+      { to: '/principals', label: 'Principal Management', icon: navPrincipalsIcon },
+    ],
+  },
+  {
+    heading: 'Settings',
+    items: [
+      { to: '/profile', label: 'My Profile', icon: navProfileIcon },
+      { to: '/settings', label: 'Account Settings', icon: navSettingsIcon },
+    ],
+  },
 ]
 
 type AppShellProps = {
@@ -29,7 +39,7 @@ type AppShellProps = {
 }
 
 /**
- * Top bar + dark sidebar used by every signed-in page.
+ * Top bar + white sidebar used by every signed-in page.
  * Desktop (lg+): the sidebar is always shown and can collapse to an icon rail.
  * Smaller screens: the sidebar is a slide-in drawer opened from the top bar.
  */
@@ -129,37 +139,52 @@ export function AppShell({ title, children }: AppShellProps) {
           id="app-sidebar"
           // Hidden from keyboard and screen readers while the drawer is off-screen.
           inert={!isDesktop && !drawerOpen}
-          className={`fixed top-header bottom-0 left-0 z-30 w-sidebar shrink-0 overflow-x-hidden overflow-y-auto bg-sidebar px-4 pt-6 pb-6 transition-[translate,width] duration-200 lg:sticky lg:bottom-auto lg:h-[calc(100vh-var(--spacing-header))] lg:translate-x-0 ${drawerOpen ? 'translate-x-0' : '-translate-x-full'} ${rail ? 'lg:w-sidebar-collapsed' : ''}`}
+          className={`fixed top-header bottom-0 left-0 z-30 w-sidebar shrink-0 overflow-x-hidden overflow-y-auto border-r border-line bg-surface px-2.5 pt-6 pb-6 transition-[translate,width] duration-200 lg:sticky lg:bottom-auto lg:h-[calc(100vh-var(--spacing-header))] lg:translate-x-0 ${drawerOpen ? 'translate-x-0' : '-translate-x-full'} ${rail ? 'lg:w-sidebar-collapsed' : ''}`}
         >
           {/* Fixed-height slot so the nav doesn't jump when the logo shrinks. */}
-          <div className="flex h-13 items-center">
+          <div className={`flex h-11 items-center ${rail ? 'justify-center' : 'px-2'}`}>
             <Link
               to="/dashboard"
               aria-label="ClassXpro – go to Dashboard"
-              className={`flex items-center justify-center rounded-card bg-surface shadow-card [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${rail ? 'size-10' : 'h-13 w-full px-2'}`}
+              className="flex items-center rounded-control [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
-              <img
-                src={rail ? logoMark : logo}
-                alt=""
-                className={rail ? 'size-8 object-contain' : 'h-9.5 w-full object-contain'}
-              />
+              <img src={rail ? logoMark : logo} alt="" className={rail ? 'size-9 object-contain' : 'h-11 w-auto'} />
             </Link>
           </div>
-          <nav className="mt-8.25 flex flex-col gap-1 border-t border-line-strong pt-3">
-            {navItems.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                title={rail ? item.label : undefined}
-                className={({ isActive }) =>
-                  `flex h-nav-item items-center gap-2.25 rounded-control text-body font-medium whitespace-nowrap text-sidebar-text transition-colors ${rail ? 'justify-center px-0' : 'px-3.5'} ${isActive ? 'bg-primary' : 'hover:bg-white/5'}`
-                }
-              >
-                <span className="flex size-6 shrink-0 items-center justify-center">
-                  <img src={item.icon} alt="" />
-                </span>
-                <span className={rail ? 'sr-only' : ''}>{item.label}</span>
-              </NavLink>
+          <nav className="mt-5 flex flex-col">
+            {navSections.map((section, i) => (
+              <div key={section.heading} className={i > 0 ? 'mt-4 border-t border-line pt-4' : ''}>
+                <p
+                  className={`mb-2 px-2 text-caption font-semibold tracking-wide text-copy uppercase ${rail ? 'sr-only' : ''}`}
+                >
+                  {section.heading}
+                </p>
+                <div className="flex flex-col gap-1.5">
+                  {section.items.map((item) => (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      title={rail ? item.label : undefined}
+                      className={({ isActive }) =>
+                        `group flex h-11 items-center gap-3 rounded-card text-body font-medium whitespace-nowrap transition-colors ${rail ? 'justify-center px-0' : 'px-2.5'} ${isActive ? 'active bg-linear-to-r from-primary to-[#3b82f6] text-white shadow-[0_4px_12px_rgb(27_91_196/0.25)]' : 'text-copy hover:bg-subtle hover:text-ink'}`
+                      }
+                    >
+                      <span className="flex size-8 shrink-0 items-center justify-center rounded-control bg-primary-50 text-primary group-[.active]:bg-white/20 group-[.active]:text-white">
+                        {/* The icon file is used as a mask so it takes the text colour. */}
+                        <span
+                          aria-hidden="true"
+                          className="size-4.5 bg-current"
+                          style={{
+                            mask: `url("${item.icon}") center / contain no-repeat`,
+                            WebkitMask: `url("${item.icon}") center / contain no-repeat`,
+                          }}
+                        />
+                      </span>
+                      <span className={rail ? 'sr-only' : ''}>{item.label}</span>
+                    </NavLink>
+                  ))}
+                </div>
+              </div>
             ))}
           </nav>
         </aside>

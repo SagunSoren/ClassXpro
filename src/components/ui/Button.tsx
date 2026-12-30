@@ -1,10 +1,13 @@
 import type { ButtonHTMLAttributes } from 'react'
 
-type ButtonVariant = 'primary' | 'secondary' | 'soft' | 'danger' | 'danger-soft' | 'success-soft'
+type ButtonVariant = 'primary' | 'gradient' | 'secondary' | 'soft' | 'danger' | 'danger-soft' | 'success-soft'
 type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'lg-caption' | 'icon'
 
 const variants: Record<ButtonVariant, string> = {
   primary: 'bg-primary text-white hover:bg-primary/90',
+  // Blue-to-cyan call to action, e.g. Update Password.
+  gradient:
+    'bg-linear-to-r from-[#1d4ed8] to-[#0ea5d9] font-semibold text-white shadow-[0_4px_12px_rgb(29_78_216/0.3)] hover:opacity-90',
   secondary: 'border border-line bg-surface text-copy hover:bg-subtle',
   soft: 'border border-info bg-primary/5 text-primary hover:bg-primary/10',
   danger: 'bg-danger-solid text-white hover:bg-danger-solid/90',

@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import plusCircleIcon from '../assets/icons/plus-circle.svg'
 import schoolLogo from '../assets/school-logo-placeholder.png'
-import { AppShell, PageHeader } from '../components/layout/AppShell'
+import { AppShell } from '../components/layout/AppShell'
+import { BannerHeader } from '../components/layout/BannerHeader'
 import { buttonClasses } from '../components/ui/Button'
 import { SearchInput } from '../components/ui/SearchInput'
 import { StatusDot } from '../components/ui/StatusDot'
@@ -29,18 +29,14 @@ export function PrincipalsPage() {
 
   return (
     <AppShell title="Principal Management">
-      <PageHeader
+      <BannerHeader
         title="Principal Accounts"
         description="Create, edit, reset passwords, and manage principal accounts mapped to schools."
-        actions={
-          <Link to="/principals/new" className={`${buttonClasses({ size: 'lg' })} w-[149px]`}>
-            <img src={plusCircleIcon} alt="" />
-            Add Principal
-          </Link>
-        }
+        actionLabel="Add Principal"
+        actionTo="/principals/new"
       />
 
-      <div className="mt-6.75 flex flex-wrap items-center justify-between gap-4 rounded-card border border-line bg-surface p-4 sm:py-4.75 sm:pr-4.75 sm:pl-6">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-card border border-line bg-surface p-4 sm:py-4.75 sm:pr-4.75 sm:pl-6">
         <SearchInput
           label="Search principals"
           placeholder="Search principal name or email..."

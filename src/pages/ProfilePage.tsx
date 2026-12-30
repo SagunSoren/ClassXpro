@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { notifySuccess } from '../components/ui/notify'
-import { AppShell, PageHeader } from '../components/layout/AppShell'
+import { AppShell } from '../components/layout/AppShell'
+import { BannerHeader } from '../components/layout/BannerHeader'
 import { emailPattern } from '../components/schools/SchoolFormParts'
 import { Button, actionRowClasses } from '../components/ui/Button'
 import { NameFields, joinName, nameErrors, splitName, type NameParts } from '../components/ui/NameFields'
@@ -19,7 +20,7 @@ const fieldId = (name: FieldName) => `profile-${name}`
 export function ProfilePage() {
   return (
     <AppShell title="My Profile">
-      <PageHeader title="My Profile" description="Manage your account information, password, and session." />
+      <BannerHeader title="My Profile" description="Manage your account information, password, and session." />
       <ProfileForm />
     </AppShell>
   )
@@ -29,7 +30,7 @@ export function ProfilePage() {
 export function AccountSettingsPage() {
   return (
     <AppShell title="Account Settings">
-      <PageHeader title="Account Settings" description="Manage your account information, password, and session." />
+      <BannerHeader title="Account Settings" description="Manage your account information, password, and session." />
       <ChangePasswordForm />
     </AppShell>
   )
@@ -98,7 +99,7 @@ function ChangePasswordForm() {
         />
       </div>
       <div className={`mt-5 ${actionRowClasses}`}>
-        <Button type="submit" size="lg-caption">
+        <Button type="submit" variant="gradient" size="lg" className="rounded-card px-5">
           Update Password
         </Button>
       </div>
@@ -185,12 +186,12 @@ function ProfileForm() {
         </div>
       </div>
 
-      <div className="mt-6 border-t border-line-strong pt-5">
+      <div className="mt-6 border-t border-line pt-5">
         <div className={actionRowClasses}>
           <Button variant="secondary" size="lg-caption" onClick={reset}>
             Cancel
           </Button>
-          <Button type="submit" size="lg-caption">
+          <Button type="submit" variant="gradient" size="lg" className="rounded-card px-5">
             Save Profile
           </Button>
         </div>

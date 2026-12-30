@@ -21,7 +21,7 @@
 
   /* Surfaces */
   --color-surface: #ffffff; /* cards, header, inputs */
-  --color-canvas: #f8fafc; /* app background */
+  --color-canvas: #f5f7fa; /* app background */
   --color-subtle: #f7f9fc; /* table header, modal footer */
   --color-segment: #f1f5f9; /* segmented-control track */
   --color-overlay: rgb(0 0 0 / 0.5); /* modal backdrop */
@@ -35,9 +35,9 @@
   --color-muted: #999999; /* placeholders, header email */
 
   /* Borders */
-  --color-line: rgb(153 153 153 / 0.6); /* inputs, cards, table rows */
+  --color-line: #e6eaf3; /* inputs, cards, table rows */
   --color-line-strong: #999999;
-  --color-line-subtle: rgb(0 0 0 / 0.25);
+  --color-line-subtle: #d8e2f1;
   --color-divider: #d9e1ed;
 
   /* Status: success (Active) */
@@ -99,7 +99,7 @@
   --shadow-modal: 0 4px 4px 0 rgb(0 0 0 / 0.25);
   /* Layout */
   --spacing-header: 56px;
-  --spacing-sidebar: 256px;
+  --spacing-sidebar: 288px;
   --spacing-sidebar-collapsed: 72px; /* icon-only rail */
   --spacing-nav-item: 40px;
   --spacing-control: 38px; /* inputs, secondary buttons */
