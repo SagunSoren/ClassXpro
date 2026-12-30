@@ -19,10 +19,19 @@ export const schoolSections = [
   { path: 'students', label: 'Students', icon: 'students' },
   { path: 'assignments', label: 'Teacher Assignments', icon: 'assignments' },
   { path: 'holidays', label: 'Holidays', icon: 'holidays' },
+  { path: 'events', label: 'Events', icon: 'events' },
+  { path: 'notices', label: 'Notices', icon: 'notices' },
   { path: 'attendance', label: 'Attendance', icon: 'attendance' },
+  { path: 'audit-log', label: 'Audit Log', icon: 'audit' },
   { path: 'reports', label: 'Reports', icon: 'reports' },
-  { path: 'settings', label: 'School Settings', icon: 'settings' },
+  { path: 'settings', label: 'Settings', icon: 'settings' },
 ] as const
+
+/** Sidebar groups: everything under Main Menu except Settings, which has its own heading. */
+const sidebarGroups = [
+  { heading: 'Main Menu', items: schoolSections.filter((s) => s.path !== 'settings') },
+  { heading: 'Settings', items: schoolSections.filter((s) => s.path === 'settings') },
+]
 
 type IconName = (typeof schoolSections)[number]['icon']
 
@@ -118,30 +127,42 @@ export function SchoolShell({ school, children }: { school: School; children: Re
             </span>
             Back to All Schools
           </Link>
-          <div className="border-b border-line-strong px-2 pb-3">
-            <p className="text-caption text-copy">School Administration</p>
-            <div className="mt-2 flex min-w-0 items-center gap-2.5">
-              <img
-                src={school.logo ?? schoolLogoPlaceholder}
-                alt=""
-                className="size-7.5 shrink-0 rounded-sm border border-line bg-surface object-contain"
-              />
-              <p className="truncate text-body font-medium text-ink">{school.name}</p>
+          {/* School card */}
+          <div className="flex flex-col items-center rounded-card border border-line bg-canvas px-3 py-4 text-center">
+            <div className="flex size-28 items-center justify-center rounded-card border border-line bg-surface p-1">
+              <img src={school.logo ?? schoolLogoPlaceholder} alt="" className="max-h-full max-w-full object-contain" />
             </div>
+            <p className="mt-2.5 text-body leading-snug font-bold text-ink">{school.name}</p>
+            <p className="text-caption text-copy">AY {school.academicYear}</p>
+            <span className="mt-2 rounded-sm bg-primary-50 px-2 py-0.5 text-micro font-semibold text-primary">
+              Super Admin View
+            </span>
           </div>
-          <nav aria-label={`${school.name} sections`} className="mt-6 flex flex-col gap-0.5">
-            {schoolSections.map((section) => (
-              <NavLink
-                key={section.path}
-                to={workspacePath(school.code, section.path)}
-                end={section.path === ''} // Dashboard only; other sections stay lit on their sub-pages
-                className={({ isActive }) =>
-                  `flex h-nav-item items-center gap-2.5 rounded-control px-2.5 text-body font-medium whitespace-nowrap transition-colors ${isActive ? 'bg-primary-50 text-primary' : 'text-copy hover:bg-subtle'}`
-                }
-              >
-                <SectionIcon name={section.icon} />
-                {section.label}
-              </NavLink>
+
+          <nav aria-label={`${school.name} sections`} className="mt-5 flex flex-col">
+            {sidebarGroups.map((group, i) => (
+              <div key={group.heading} className={i > 0 ? 'mt-3 border-t border-line pt-3' : ''}>
+                <p className="mb-1.5 px-2 text-micro font-semibold tracking-wide text-copy uppercase">
+                  {group.heading}
+                </p>
+                <div className="flex flex-col gap-0.5">
+                  {group.items.map((section) => (
+                    <NavLink
+                      key={section.path}
+                      to={workspacePath(school.code, section.path)}
+                      end={section.path === ''} // Dashboard only; other sections stay lit on their sub-pages
+                      className={({ isActive }) =>
+                        `group flex h-10 items-center gap-2.5 rounded-control px-2 text-body font-medium whitespace-nowrap transition-colors ${isActive ? 'active bg-linear-to-r from-primary to-[#3b82f6] text-white shadow-[0_4px_12px_rgb(27_91_196/0.25)]' : 'text-copy hover:bg-subtle hover:text-ink'}`
+                      }
+                    >
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-control bg-primary-50 text-primary group-[.active]:bg-white/20 group-[.active]:text-white">
+                        <SectionIcon name={section.icon} />
+                      </span>
+                      {section.label}
+                    </NavLink>
+                  ))}
+                </div>
+              </div>
             ))}
           </nav>
         </aside>
@@ -209,6 +230,25 @@ function SectionIcon({ name }: { name: IconName }) {
         <path d="M5.5 16c.5-1.5 1.6-2.25 3-2.25s2.5.75 3 2.25M14 10h4M14 13.5h3" />
       </>
     ),
+    events: (
+      <>
+        <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+        <path d="M8 3v4M16 3v4M3.5 10h17" />
+        <circle cx="12" cy="15" r="2.25" />
+      </>
+    ),
+    notices: (
+      <>
+        <path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1Z" />
+        <path d="M16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12" />
+      </>
+    ),
+    audit: (
+      <>
+        <path d="M3.5 12a8.5 8.5 0 1 0 2.5-6" />
+        <path d="M3 3.5V7h3.5M12 7.5V12l3 2" />
+      </>
+    ),
     settings: (
       <>
         <circle cx="12" cy="12" r="3" />
@@ -218,8 +258,8 @@ function SectionIcon({ name }: { name: IconName }) {
   }
   return (
     <svg
-      width="22"
-      height="22"
+      width="18"
+      height="18"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { AppShell } from '../components/layout/AppShell'
 import { PlusIcon, SchoolCard } from '../components/schools/SchoolCard'
+import { GradientStatCard } from '../components/ui/GradientStatCard'
 import { SearchInput } from '../components/ui/SearchInput'
 import { useSchools } from '../data/schoolStore'
 
@@ -38,29 +39,29 @@ export function DashboardPage() {
         </div>
 
         <div className="mt-6 grid grid-cols-2 gap-2.5 sm:gap-4 @2xl:grid-cols-4">
-          <StatCard
+          <GradientStatCard
             label="Total Schools"
             value={schools.length}
             caption="Registered institutions"
-            className="from-[#2d55d6] to-[#142f7c]"
+            tone="blue"
           />
-          <StatCard
+          <GradientStatCard
             label="Active Schools"
             value={activeCount}
             caption="Operational & accessible"
-            className="from-[#16bb16] to-[#007200]"
+            tone="green"
           />
-          <StatCard
+          <GradientStatCard
             label="Inactive Schools"
             value={schools.length - activeCount}
             caption="Login blocked · Data retained"
-            className="from-[#ec4b3c] to-[#a30d0d]"
+            tone="red"
           />
-          <StatCard
+          <GradientStatCard
             label="Active Principals"
             value={activeCount}
             caption={`Across ${schools.length} schools`}
-            className="from-[#f8b62a] to-[#d27a0a]"
+            tone="orange"
             to="/principals"
           />
         </div>
@@ -100,37 +101,5 @@ export function DashboardPage() {
         </div>
       </div>
     </AppShell>
-  )
-}
-
-function StatCard({
-  label,
-  value,
-  caption,
-  className,
-  to,
-}: {
-  label: string
-  value: number
-  caption: string
-  /** Gradient colours: `from-… to-…`. */
-  className: string
-  /** Makes the whole card a link. */
-  to?: string
-}) {
-  const body = (
-    <>
-      <p className="text-caption font-medium text-white/90">{label}</p>
-      <p className="mt-2.5 text-title leading-none font-bold">{value}</p>
-      <p className="mt-2.5 text-caption text-white/90">{caption}</p>
-    </>
-  )
-  const classes = `block min-w-0 rounded-control bg-linear-to-br px-4 pt-4 pb-4 text-white sm:px-4.5 ${className}`
-  return to ? (
-    <Link to={to} className={`${classes} transition-opacity hover:opacity-95`}>
-      {body}
-    </Link>
-  ) : (
-    <div className={classes}>{body}</div>
   )
 }
