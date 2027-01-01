@@ -53,7 +53,7 @@ export function ResetPasswordDialog({ open, accountName, onClose, onUpdate }: Re
           <Button variant="secondary" size="lg-caption" onClick={close}>
             Cancel
           </Button>
-          <Button type="submit" size="lg-caption">
+          <Button type="submit" variant="gradient" size="lg" className="rounded-card px-5">
             Update Password
           </Button>
         </>

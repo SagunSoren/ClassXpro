@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { notifySuccess } from '../components/ui/notify'
 import { useParams } from 'react-router'
-import { PageHeader } from '../components/layout/AppShell'
+import { BannerHeader } from '../components/layout/BannerHeader'
 import { SchoolShell } from '../components/layout/SchoolShell'
 import { LogoPicker, useLogoUpload } from '../components/schools/SchoolFormParts'
 import { WeekDayToggles } from '../components/workspace/WorkspaceParts'
@@ -35,7 +35,7 @@ export function SchoolSettingsPage() {
   if (!school) return <SchoolNotFound />
   return (
     <SchoolShell school={school}>
-      <PageHeader
+      <BannerHeader
         title="School Settings"
         description="Configure school logo, academic year, weekly off days, and absence-reason reminder repeat days for parents."
       />
@@ -103,7 +103,7 @@ function SettingsForm({ school }: { school: School }) {
         <WeekDayToggles value={offDays} onChange={setPendingOffDays} />
 
         <div className="mt-1 flex flex-col-reverse items-stretch gap-2 border-t border-line-strong/40 pt-9 sm:flex-row sm:items-center sm:justify-end sm:gap-4">
-          <Button type="submit" size="lg">
+          <Button type="submit" variant="gradient" size="lg" className="rounded-card px-5">
             Save School Settings
           </Button>
         </div>

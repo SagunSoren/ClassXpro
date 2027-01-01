@@ -280,7 +280,7 @@ export function ViewClassPage() {
                       </td>
                       <td className="pr-4 text-right sm:pr-5.5">
                         <Link
-                          to={`${workspacePath(school.code, 'students')}/${s.id}`}
+                          to={`${workspacePath(school.code, 'students')}/${encodeURIComponent(s.id)}`}
                           aria-label={`Manage ${s.name}`}
                           className={`${buttonClasses({ variant: 'secondary', size: 'sm' })} min-w-19`}
                         >

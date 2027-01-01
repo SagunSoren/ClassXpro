@@ -141,7 +141,7 @@ function EditSchoolForm({ school }: { school: School }) {
           <Button variant="secondary" size="lg-caption" onClick={() => navigate(detailsPath)}>
             Cancel
           </Button>
-          <Button type="submit" size="lg-caption">
+          <Button type="submit" variant="gradient" size="lg" className="rounded-card px-5">
             Save Changes
           </Button>
         </div>

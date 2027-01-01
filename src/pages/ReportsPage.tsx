@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { useParams } from 'react-router'
-import { PageHeader } from '../components/layout/AppShell'
+import { BannerHeader } from '../components/layout/BannerHeader'
 import { SchoolShell } from '../components/layout/SchoolShell'
 import {
   MonthField,
@@ -112,11 +112,17 @@ export function ReportsPage() {
 
   return (
     <SchoolShell school={school}>
-      <PageHeader
+      <BannerHeader
         title="Attendance Reports"
         description="Generate monthly, weekly and daily class attendance reports and export to Excel."
         actions={
-          <Button size="lg" className="w-full sm:w-auto" onClick={exportCsv} disabled={!register?.rows.length}>
+          <Button
+            variant="banner"
+            size="lg"
+            className="w-full sm:w-auto"
+            onClick={exportCsv}
+            disabled={!register?.rows.length}
+          >
             <DownloadIcon />
             Export Excel
           </Button>

@@ -1,10 +1,9 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import plusCircleIcon from '../assets/icons/plus-circle.svg'
-import { PageHeader } from '../components/layout/AppShell'
+import { BannerHeader, BannerPlusIcon } from '../components/layout/BannerHeader'
 import { SchoolShell, workspacePath } from '../components/layout/SchoolShell'
 import { TrashIcon } from '../components/schools/SchoolTableParts'
-import { SchoolNameLink, UploadIcon } from '../components/workspace/WorkspaceParts'
+import { UploadIcon } from '../components/workspace/WorkspaceParts'
 import { Button, buttonClasses } from '../components/ui/Button'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { SearchInput } from '../components/ui/SearchInput'
@@ -31,7 +30,10 @@ export function TeachersPage() {
   const [importing, setImporting] = useState(false)
 
   const classOptions = useMemo(
-    () => [{ value: 'all', label: 'Assigned Classes' }, ...classes.map((c) => ({ value: c.id, label: `Class ${classLabel(c)}` }))],
+    () => [
+      { value: 'all', label: 'Assigned Classes' },
+      ...classes.map((c) => ({ value: c.id, label: `Class ${classLabel(c)}` })),
+    ],
     [classes],
   )
   // If the chosen class was deleted, show everyone.
@@ -59,21 +61,22 @@ export function TeachersPage() {
 
   return (
     <SchoolShell school={school}>
-      <PageHeader
+      <BannerHeader
         title="Teachers"
         description={
           <>
-            Add, edit, deactivate, or import teacher accounts for <SchoolNameLink school={school} />
+            Add, edit, deactivate, or import teacher accounts for{' '}
+            <strong className="font-bold text-white">{school.name}</strong>
           </>
         }
         actions={
           <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:gap-3">
-            <Button variant="secondary" size="lg" onClick={() => setImporting(true)}>
+            <Button variant="banner-ghost" size="lg" onClick={() => setImporting(true)}>
               <UploadIcon />
-              Import Excel
+              Import Excel / CSV
             </Button>
-            <Link to={`${base}/new`} className={buttonClasses({ size: 'lg' })}>
-              <img src={plusCircleIcon} alt="" />
+            <Link to={`${base}/new`} className={buttonClasses({ variant: 'banner', size: 'lg' })}>
+              <BannerPlusIcon />
               Add Teacher
             </Link>
           </div>
@@ -117,7 +120,9 @@ export function TeachersPage() {
               <TeacherActions teacher={t} managePath={`${base}/${t.id}`} onDelete={() => setDeleting(t)} />
             </li>
           ))}
-          {visible.length === 0 && <li className="p-6 text-center text-body text-muted">No teachers match your search.</li>}
+          {visible.length === 0 && (
+            <li className="p-6 text-center text-body text-muted">No teachers match your search.</li>
+          )}
         </ul>
 
         <div className="hidden overflow-x-auto md:block">
@@ -182,12 +187,24 @@ export function TeachersPage() {
         This permanently removes {deleting?.name}'s teacher account from {school.name}. This cannot be undone.
       </ConfirmDialog>
 
-      <ImportDialog open={importing} onClose={() => setImporting(false)} importer={teacherImporter(school.code, teachers, classes)} />
+      <ImportDialog
+        open={importing}
+        onClose={() => setImporting(false)}
+        importer={teacherImporter(school.code, teachers, classes)}
+      />
     </SchoolShell>
   )
 }
 
-function TeacherActions({ teacher, managePath, onDelete }: { teacher: Teacher; managePath: string; onDelete: () => void }) {
+function TeacherActions({
+  teacher,
+  managePath,
+  onDelete,
+}: {
+  teacher: Teacher
+  managePath: string
+  onDelete: () => void
+}) {
   const inactive = teacher.status === 'inactive'
   return (
     // Phones: full-width buttons. Desktop: one right-aligned row.

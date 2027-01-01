@@ -17,10 +17,23 @@ type DialogProps = {
   footer: ReactNode
   /** Wraps body + footer in a <form>, so Enter submits and a submit button works. */
   onSubmit?: (event: FormEvent<HTMLFormElement>) => void
+  /** Wider pop-up (up to 1000px) for content like the import pop-up. */
+  wide?: boolean
 }
 
 /** Modal built on the native <dialog> (focus trap + Esc for free). */
-export function Dialog({ open, title, description, onClose, icon, showClose = true, children, footer, onSubmit }: DialogProps) {
+export function Dialog({
+  open,
+  title,
+  description,
+  onClose,
+  icon,
+  showClose = true,
+  children,
+  footer,
+  onSubmit,
+  wide = false,
+}: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
@@ -49,7 +62,7 @@ export function Dialog({ open, title, description, onClose, icon, showClose = tr
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose() // click on the backdrop
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-150 overflow-hidden rounded-card bg-surface p-0 text-copy shadow-modal backdrop:bg-overlay"
+      className={`m-auto w-[calc(100%-2rem)] overflow-hidden ${wide ? 'max-w-250' : 'max-w-150'} rounded-card bg-surface p-0 text-copy shadow-modal backdrop:bg-overlay`}
     >
       <div className="flex items-center gap-3 border-b border-line py-4 pr-3 pl-5 sm:gap-4 sm:py-5 sm:pr-5 sm:pl-7">
         {icon}
@@ -64,7 +77,7 @@ export function Dialog({ open, title, description, onClose, icon, showClose = tr
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex size-8 shrink-0 items-center justify-center rounded-control text-ink hover:bg-segment focus-visible:outline-2 focus-visible:outline-primary"
+            className="flex size-8 shrink-0 items-center justify-center self-start rounded-control border border-line-subtle bg-surface text-ink hover:bg-subtle focus-visible:outline-2 focus-visible:outline-primary"
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />

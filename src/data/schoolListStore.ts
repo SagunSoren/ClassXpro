@@ -28,6 +28,13 @@ export function createSchoolListStore<T extends { id: string }>(sample: T[]) {
       useSyncExternalStore(subscribe, () => (schoolCode ? listOf(schoolCode) : none)),
     update,
     add: (schoolCode: string, items: T[]) => update(schoolCode, (list) => [...list, ...items]),
+    /** Replace items that share an id with one in `items`, and add the rest. */
+    upsert: (schoolCode: string, items: T[]) =>
+      update(schoolCode, (list) => {
+        const byId = new Map(items.map((item) => [item.id, item]))
+        const kept = list.map((item) => byId.get(item.id) ?? item)
+        return [...kept, ...items.filter((item) => !list.some((x) => x.id === item.id))]
+      }),
     remove: (schoolCode: string, id: string) => update(schoolCode, (list) => list.filter((item) => item.id !== id)),
   }
 }

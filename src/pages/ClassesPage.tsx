@@ -1,10 +1,9 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import plusCircleIcon from '../assets/icons/plus-circle.svg'
-import { PageHeader } from '../components/layout/AppShell'
+import { BannerHeader, BannerPlusIcon } from '../components/layout/BannerHeader'
 import { SchoolShell, workspacePath } from '../components/layout/SchoolShell'
 import { TrashIcon } from '../components/schools/SchoolTableParts'
-import { SchoolNameLink, UploadIcon } from '../components/workspace/WorkspaceParts'
+import { UploadIcon } from '../components/workspace/WorkspaceParts'
 import { Button, buttonClasses } from '../components/ui/Button'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { SearchInput } from '../components/ui/SearchInput'
@@ -43,17 +42,29 @@ export function ClassesPage() {
   /** "Rohit Verma, Suresh Menon" – teachers assigned to this class. */
   const teacherNames = useMemo(() => {
     const names = new Map<string, string>()
-    for (const c of classes) names.set(c.id, teachers.filter((t) => t.classIds.includes(c.id)).map((t) => t.name).join(', '))
+    for (const c of classes)
+      names.set(
+        c.id,
+        teachers
+          .filter((t) => t.classIds.includes(c.id))
+          .map((t) => t.name)
+          .join(', '),
+      )
     return names
   }, [classes, teachers])
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase().replace(/\s+/g, '')
-    return classes.filter(
-      (c) =>
-        (activeGrade === 'all' || c.grade === activeGrade) &&
-        (!q || [classLabel(c), c.id, teacherNames.get(c.id) ?? ''].some((field) => field.toLowerCase().replace(/\s+/g, '').includes(q))),
-    ).sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true })) // 1-A, 1-B, 1-C, 5-A, 10-A
+    return classes
+      .filter(
+        (c) =>
+          (activeGrade === 'all' || c.grade === activeGrade) &&
+          (!q ||
+            [classLabel(c), c.id, teacherNames.get(c.id) ?? ''].some((field) =>
+              field.toLowerCase().replace(/\s+/g, '').includes(q),
+            )),
+      )
+      .sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true })) // 1-A, 1-B, 1-C, 5-A, 10-A
   }, [classes, query, activeGrade, teacherNames])
 
   if (!school) return <SchoolNotFound />
@@ -61,22 +72,22 @@ export function ClassesPage() {
 
   return (
     <SchoolShell school={school}>
-      <PageHeader
+      <BannerHeader
         title="Classes & Sections"
         description={
           <>
             Create, edit, remove, or import class-sections for{' '}
-            <SchoolNameLink school={school} />
+            <strong className="font-bold text-white">{school.name}</strong>
           </>
         }
         actions={
           <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:gap-3">
-            <Button variant="secondary" size="lg" onClick={() => setImporting(true)}>
+            <Button variant="banner-ghost" size="lg" onClick={() => setImporting(true)}>
               <UploadIcon />
-              Import Excel
+              Import Excel / CSV
             </Button>
-            <Button size="lg" onClick={() => setAdding(true)}>
-              <img src={plusCircleIcon} alt="" />
+            <Button variant="banner" size="lg" onClick={() => setAdding(true)}>
+              <BannerPlusIcon />
               Add Class
             </Button>
           </div>
@@ -118,7 +129,9 @@ export function ClassesPage() {
               <ClassActions schoolClass={c} viewPath={`${base}/${c.id}`} onDelete={() => setDeleting(c)} />
             </li>
           ))}
-          {visible.length === 0 && <li className="p-6 text-center text-body text-muted">No classes match your search.</li>}
+          {visible.length === 0 && (
+            <li className="p-6 text-center text-body text-muted">No classes match your search.</li>
+          )}
         </ul>
 
         <div className="hidden overflow-x-auto md:block">
@@ -187,12 +200,24 @@ export function ClassesPage() {
       </ConfirmDialog>
 
       <AddClassDialog open={adding} onClose={() => setAdding(false)} schoolCode={school.code} classes={classes} />
-      <ImportDialog open={importing} onClose={() => setImporting(false)} importer={classImporter(school.code, classes)} />
+      <ImportDialog
+        open={importing}
+        onClose={() => setImporting(false)}
+        importer={classImporter(school.code, classes)}
+      />
     </SchoolShell>
   )
 }
 
-function ClassActions({ schoolClass, viewPath, onDelete }: { schoolClass: SchoolClass; viewPath: string; onDelete: () => void }) {
+function ClassActions({
+  schoolClass,
+  viewPath,
+  onDelete,
+}: {
+  schoolClass: SchoolClass
+  viewPath: string
+  onDelete: () => void
+}) {
   const label = classLabel(schoolClass)
   return (
     // Phones: two equal buttons. Desktop: one right-aligned row.

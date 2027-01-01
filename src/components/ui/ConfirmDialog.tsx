@@ -36,7 +36,13 @@ export function ConfirmDialog({ open, title, children, confirmLabel, tone = 'pri
           <Button variant="secondary" size="lg-caption" onClick={onCancel}>
             Cancel
           </Button>
-          <Button variant={tone === 'danger' ? 'danger' : 'primary'} size="lg-caption" onClick={onConfirm} autoFocus>
+          <Button
+            variant={tone === 'danger' ? 'danger' : 'gradient'}
+            size={tone === 'danger' ? 'lg-caption' : 'lg'}
+            className={tone === 'danger' ? undefined : 'rounded-card px-5'}
+            onClick={onConfirm}
+            autoFocus
+          >
             {confirmLabel}
           </Button>
         </>

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import arrowRightIcon from '../assets/icons/arrow-right.svg'
 import arrowRightSmIcon from '../assets/icons/arrow-right-sm.svg'
-import { PageHeader } from '../components/layout/AppShell'
+import { BannerHeader } from '../components/layout/BannerHeader'
 import { SchoolShell, schoolSections, workspacePath } from '../components/layout/SchoolShell'
 import { buttonClasses } from '../components/ui/Button'
 import { NotTakenBadge } from '../components/workspace/WorkspaceParts'
@@ -181,7 +181,7 @@ export function SchoolSectionPage({ title }: { title?: string }) {
   const section = schoolSections.find((s) => s.path === params.section)
   return (
     <SchoolShell school={school}>
-      <PageHeader title={title ?? section?.label ?? 'Not found'} description="This page has not been built yet." />
+      <BannerHeader title={title ?? section?.label ?? 'Not found'} description="This page has not been built yet." />
     </SchoolShell>
   )
 }

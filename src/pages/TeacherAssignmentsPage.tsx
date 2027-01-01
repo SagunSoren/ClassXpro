@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useParams } from 'react-router'
-import plusCircleIcon from '../assets/icons/plus-circle.svg'
-import { PageHeader } from '../components/layout/AppShell'
+import { BannerHeader, BannerPlusIcon } from '../components/layout/BannerHeader'
 import { SchoolShell } from '../components/layout/SchoolShell'
 import { TrashIcon } from '../components/schools/SchoolTableParts'
 import { UploadIcon } from '../components/workspace/WorkspaceParts'
@@ -46,7 +45,10 @@ export function TeacherAssignmentsPage() {
   )
 
   const classOptions = useMemo(
-    () => [{ value: 'all', label: 'All Classes' }, ...classes.map((c) => ({ value: c.id, label: `Class ${classLabel(c)}` }))],
+    () => [
+      { value: 'all', label: 'All Classes' },
+      ...classes.map((c) => ({ value: c.id, label: `Class ${classLabel(c)}` })),
+    ],
     [classes],
   )
   // If the chosen class was deleted, show all.
@@ -66,17 +68,17 @@ export function TeacherAssignmentsPage() {
 
   return (
     <SchoolShell school={school}>
-      <PageHeader
+      <BannerHeader
         title="Teacher Assignments"
         description="Assign one or more teachers to each class-section or import assignments from Excel."
         actions={
           <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:gap-3">
-            <Button variant="secondary" size="lg" onClick={() => setImporting(true)}>
+            <Button variant="banner-ghost" size="lg" onClick={() => setImporting(true)}>
               <UploadIcon />
-              Import Excel
+              Import Excel / CSV
             </Button>
-            <Button size="lg" onClick={() => setAssigning('')}>
-              <img src={plusCircleIcon} alt="" />
+            <Button variant="banner" size="lg" onClick={() => setAssigning('')}>
+              <BannerPlusIcon />
               Assign Teacher
             </Button>
           </div>
@@ -117,10 +119,16 @@ export function TeacherAssignmentsPage() {
                   </li>
                 ))}
               </ul>
-              <AssignmentActions assignment={a} onManage={() => setAssigning(a.schoolClass.id)} onRemove={() => setRemoving(a)} />
+              <AssignmentActions
+                assignment={a}
+                onManage={() => setAssigning(a.schoolClass.id)}
+                onRemove={() => setRemoving(a)}
+              />
             </li>
           ))}
-          {visible.length === 0 && <li className="p-6 text-center text-body text-muted">No assignments match your search.</li>}
+          {visible.length === 0 && (
+            <li className="p-6 text-center text-body text-muted">No assignments match your search.</li>
+          )}
         </ul>
 
         <div className="hidden overflow-x-auto md:block">
@@ -164,7 +172,11 @@ export function TeacherAssignmentsPage() {
                     ))}
                   </td>
                   <td className="pr-4.75">
-                    <AssignmentActions assignment={a} onManage={() => setAssigning(a.schoolClass.id)} onRemove={() => setRemoving(a)} />
+                    <AssignmentActions
+                      assignment={a}
+                      onManage={() => setAssigning(a.schoolClass.id)}
+                      onRemove={() => setRemoving(a)}
+                    />
                   </td>
                 </tr>
               ))}
@@ -192,8 +204,8 @@ export function TeacherAssignmentsPage() {
         }}
         onCancel={() => setRemoving(null)}
       >
-        {removing?.teachers.map((t) => t.name).join(', ')} will no longer be assigned to class {removingLabel}. The class and the
-        teacher accounts are kept.
+        {removing?.teachers.map((t) => t.name).join(', ')} will no longer be assigned to class {removingLabel}. The
+        class and the teacher accounts are kept.
       </ConfirmDialog>
 
       {assigning !== null && (
@@ -205,12 +217,24 @@ export function TeacherAssignmentsPage() {
           initialClassId={assigning}
         />
       )}
-      <ImportDialog open={importing} onClose={() => setImporting(false)} importer={assignmentImporter(school.code, teachers, classes)} />
+      <ImportDialog
+        open={importing}
+        onClose={() => setImporting(false)}
+        importer={assignmentImporter(school.code, teachers, classes)}
+      />
     </SchoolShell>
   )
 }
 
-function AssignmentActions({ assignment, onManage, onRemove }: { assignment: Assignment; onManage: () => void; onRemove: () => void }) {
+function AssignmentActions({
+  assignment,
+  onManage,
+  onRemove,
+}: {
+  assignment: Assignment
+  onManage: () => void
+  onRemove: () => void
+}) {
   const label = classLabel(assignment.schoolClass)
   const inactive = assignment.schoolClass.status === 'inactive'
   return (
@@ -218,7 +242,12 @@ function AssignmentActions({ assignment, onManage, onRemove }: { assignment: Ass
     <div className="grid grid-cols-2 gap-2 md:flex md:items-center md:justify-end">
       {/* As in the design, only inactive classes offer Delete. */}
       {inactive && (
-        <Button variant="danger-soft" size="sm" onClick={onRemove} aria-label={`Delete the assignment for class ${label}`}>
+        <Button
+          variant="danger-soft"
+          size="sm"
+          onClick={onRemove}
+          aria-label={`Delete the assignment for class ${label}`}
+        >
           <TrashIcon />
           Delete
         </Button>

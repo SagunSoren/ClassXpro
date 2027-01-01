@@ -1,14 +1,21 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 
-/** Page title on a blue gradient banner with a faint dot pattern, plus an optional white "+ Add …" button. */
+/**
+ * Page title on a blue gradient banner with a faint dot pattern.
+ * Put buttons in `actions` (use Button variants `banner` and `banner-ghost`), or give
+ * `actionLabel` + `actionTo` for a single white "+ Add …" link.
+ */
 export function BannerHeader({
   title,
   description,
+  actions,
   actionLabel,
   actionTo,
 }: {
   title: string
-  description: string
+  description: ReactNode
+  actions?: ReactNode
   actionLabel?: string
   actionTo?: string
 }) {
@@ -23,19 +30,27 @@ export function BannerHeader({
     >
       <div className="min-w-0">
         <h1 className="text-title font-bold tracking-tight">{title}</h1>
-        <p className="mt-1 text-body text-white/90">{description}</p>
+        <div className="mt-1 text-body text-white/90">{description}</div>
       </div>
-      {actionLabel && actionTo && (
+      {actions}
+      {!actions && actionLabel && actionTo && (
         <Link
           to={actionTo}
           className="inline-flex h-control-lg items-center gap-2.5 rounded-control bg-surface px-5 text-body font-semibold text-primary shadow-card transition-colors hover:bg-primary-50 max-sm:w-full max-sm:justify-center"
         >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M8 2.5v11M2.5 8h11" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
+          <BannerPlusIcon />
           {actionLabel}
         </Link>
       )}
     </div>
+  )
+}
+
+/** "+" for banner buttons; takes the text colour. */
+export function BannerPlusIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M8 2.5v11M2.5 8h11" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
   )
 }

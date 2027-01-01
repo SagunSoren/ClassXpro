@@ -1,16 +1,17 @@
-// What each "Import Excel" button reads. Rows are checked against the school's
-// current data; a file with any bad row imports nothing.
-import { addClasses, classLabel, type SchoolClass } from '../../data/classStore'
-import { addHolidays, type Holiday, type HolidayType } from '../../data/holidayStore'
+// What each Import button reads. Each row is checked on its own; rows that match an existing
+// record are skipped, fill its blanks, or overwrite it, as chosen in the pop-up.
+// A file with any bad row imports nothing.
+import { classLabel, upsertClasses, type SchoolClass } from '../../data/classStore'
+import { upsertHolidays, type Holiday, type HolidayType } from '../../data/holidayStore'
 import {
-  addStudents,
+  upsertStudents,
   guardianErrors,
   rollPattern,
   toGuardian,
   type GuardianInput,
   type Student,
 } from '../../data/studentStore'
-import { addTeachers, assignClasses, newTeacherId, type Teacher } from '../../data/teacherStore'
+import { assignClasses, newTeacherId, upsertTeachers, type Teacher } from '../../data/teacherStore'
 import type { Importer } from './ImportDialog'
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
@@ -41,10 +42,11 @@ export function classImporter(schoolCode: string, existing: SchoolClass[]): Impo
         students,
         status: 'active',
       }
-      if ([...existing, ...accepted].some((x) => x.id === c.id)) return `Class ${classLabel(c)} already exists.`
+      if (accepted.some((x) => x.id === c.id)) return `Class ${classLabel(c)} appears twice in the file.`
       return c
     },
-    save: (items) => addClasses(schoolCode, items),
+    findExisting: (c) => existing.find((x) => x.id === c.id),
+    save: (items) => upsertClasses(schoolCode, items),
     count: (n) => plural(n, 'class', 'classes'),
   }
 }
@@ -59,8 +61,8 @@ export function teacherImporter(schoolCode: string, existing: Teacher[], classes
       if (!r.Name) return 'Name is empty.'
       if (!emailPattern.test(r.Email)) return `“${r.Email}” is not a valid email.`
       const all = [...existing, ...accepted]
-      if (all.some((t) => t.email.toLowerCase() === r.Email.toLowerCase()))
-        return `${r.Email} is already used by another teacher.`
+      if (accepted.some((t) => t.email.toLowerCase() === r.Email.toLowerCase()))
+        return `${r.Email} appears twice in the file.`
       if (!/^\d{10}$/.test(r.Phone.replace(/[\s-]/g, ''))) return 'Phone must be 10 digits.'
       const classIds = r['Assigned Classes']
         .split(/[;,]/)
@@ -77,7 +79,8 @@ export function teacherImporter(schoolCode: string, existing: Teacher[], classes
         status: 'active',
       }
     },
-    save: (items) => addTeachers(schoolCode, items),
+    findExisting: (t) => existing.find((x) => x.email.toLowerCase() === t.email.toLowerCase()),
+    save: (items) => upsertTeachers(schoolCode, items),
     count: (n) => plural(n, 'teacher'),
   }
 }
@@ -145,9 +148,10 @@ export function studentImporter(schoolCode: string, existing: Student[], classes
     ],
     parse: (r, accepted) => {
       if (!/^[A-Za-z0-9-]+$/.test(r['School ID'])) return 'School ID must be letters and numbers, e.g. ADM2001.'
-      const all = [...existing, ...accepted]
       const id = r['School ID'].toUpperCase()
-      if (all.some((s) => s.id === id)) return `School ID ${id} is already used.`
+      if (accepted.some((s) => s.id === id)) return `School ID ${id} appears twice in the file.`
+      // The student's own record (when updating) doesn't count as a clash.
+      const all = [...existing, ...accepted].filter((s) => s.id !== id)
       if (!r['First Name']) return 'First Name is empty.'
       if (!r['Last Name']) return 'Last Name is empty.'
       const name = [r['First Name'], r['Middle Name'], r['Last Name']].filter(Boolean).join(' ')
@@ -167,7 +171,8 @@ export function studentImporter(schoolCode: string, existing: Student[], classes
       if (firstProblem) return `${guardianColumns[firstProblem]}: ${problems[firstProblem]}`
       return { id, name, classId, roll, status: 'active', guardian: toGuardian(input) }
     },
-    save: (items) => addStudents(schoolCode, items),
+    findExisting: (s) => existing.find((x) => x.id === s.id),
+    save: (items) => upsertStudents(schoolCode, items),
     count: (n) => plural(n, 'student'),
   }
 }
@@ -189,13 +194,12 @@ export function assignmentImporter(
       if (!classes.some((c) => c.id === classId)) return `Class ${r.Class} doesn’t exist.`
       const teacher = teachers.find((t) => t.email.toLowerCase() === r['Teacher Email'].toLowerCase())
       if (!teacher) return `No teacher has the email ${r['Teacher Email']}. Add them under Teachers first.`
-      if (
-        teacher.classIds.includes(classId) ||
-        accepted.some((a) => a.teacherId === teacher.id && a.classId === classId)
-      )
-        return `${teacher.name} is already assigned to ${classId}.`
+      if (accepted.some((a) => a.teacherId === teacher.id && a.classId === classId))
+        return `${teacher.name} → ${classId} appears twice in the file.`
       return { teacherId: teacher.id, classId }
     },
+    // An assignment has nothing else to update, so an existing one is simply left as is.
+    findExisting: (a) => (teachers.find((t) => t.id === a.teacherId)?.classIds.includes(a.classId) ? a : undefined),
     save: (items) => assignClasses(schoolCode, items),
     count: (n) => plural(n, 'assignment'),
   }
@@ -212,14 +216,15 @@ export function holidayImporter(schoolCode: string, existing: Holiday[]): Import
     parse: (r, accepted) => {
       const valid = /^\d{4}-\d{2}-\d{2}$/.test(r.Date) && !Number.isNaN(Date.parse(r.Date))
       if (!valid) return 'Date must be YYYY-MM-DD, e.g. 2027-03-14.'
-      if ([...existing, ...accepted].some((h) => h.date === r.Date)) return `There is already a holiday on ${r.Date}.`
+      if (accepted.some((h) => h.date === r.Date)) return `${r.Date} appears twice in the file.`
       if (!r['Holiday Name']) return 'Holiday Name is empty.'
       const type = holidayTypes.find((t) => t.toLowerCase() === r.Type.toLowerCase())
       if (!type) return `Type must be one of: ${holidayTypes.join(', ')}.`
       const id = `${r['Holiday Name'].toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${r.Date}`
       return { id, date: r.Date, name: r['Holiday Name'], type, description: r.Description }
     },
-    save: (items) => addHolidays(schoolCode, items),
+    findExisting: (h) => existing.find((x) => x.date === h.date),
+    save: (items) => upsertHolidays(schoolCode, items),
     count: (n) => plural(n, 'holiday'),
   }
 }

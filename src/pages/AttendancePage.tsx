@@ -1,5 +1,5 @@
 import { Link, useParams, useSearchParams } from 'react-router'
-import { PageHeader } from '../components/layout/AppShell'
+import { BannerHeader } from '../components/layout/BannerHeader'
 import { SchoolShell, workspacePath } from '../components/layout/SchoolShell'
 import {
   AbsentBadge,
@@ -96,7 +96,7 @@ export function AttendancePage() {
 
   return (
     <SchoolShell school={school}>
-      <PageHeader
+      <BannerHeader
         title="Attendance Management"
         description={
           <span className="block max-w-[650px]">
@@ -171,7 +171,10 @@ export function AttendancePage() {
                   <dt className="text-muted">Last Modified</dt>
                   <dd>{lastModified(r.record)}</dd>
                 </dl>
-                <ViewCorrectLink to={`${base}/${r.cls.id}?date=${date}${grade ? `&class=${grade}` : ''}`} label={r.label} />
+                <ViewCorrectLink
+                  to={`${base}/${r.cls.id}?date=${date}${grade ? `&class=${grade}` : ''}`}
+                  label={r.label}
+                />
               </li>
             ))}
             {rows.length === 0 && (
@@ -217,7 +220,10 @@ export function AttendancePage() {
                     </td>
                     <td className="truncate pr-4">{lastModified(r.record)}</td>
                     <td className="pr-4 text-right">
-                      <ViewCorrectLink to={`${base}/${r.cls.id}?date=${date}${grade ? `&class=${grade}` : ''}`} label={r.label} />
+                      <ViewCorrectLink
+                        to={`${base}/${r.cls.id}?date=${date}${grade ? `&class=${grade}` : ''}`}
+                        label={r.label}
+                      />
                     </td>
                   </tr>
                 ))}

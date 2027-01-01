@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import plusCircleIcon from '../assets/icons/plus-circle.svg'
-import { PageHeader } from '../components/layout/AppShell'
+import { BannerHeader, BannerPlusIcon } from '../components/layout/BannerHeader'
 import { SchoolShell, workspacePath } from '../components/layout/SchoolShell'
 import { TrashIcon } from '../components/schools/SchoolTableParts'
 import { UploadIcon } from '../components/workspace/WorkspaceParts'
@@ -31,7 +30,10 @@ export function StudentsPage() {
   const [importing, setImporting] = useState(false)
 
   const classOptions = useMemo(
-    () => [{ value: 'all', label: 'All Classes' }, ...classes.map((c) => ({ value: c.id, label: `Class ${classLabel(c)}` }))],
+    () => [
+      { value: 'all', label: 'All Classes' },
+      ...classes.map((c) => ({ value: c.id, label: `Class ${classLabel(c)}` })),
+    ],
     [classes],
   )
   // If the chosen class was deleted, show everyone.
@@ -59,17 +61,17 @@ export function StudentsPage() {
 
   return (
     <SchoolShell school={school}>
-      <PageHeader
+      <BannerHeader
         title="Students"
         description="Manage students, import from Excel, and download student login credentials."
         actions={
           <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:gap-3">
-            <Button variant="secondary" size="lg" onClick={() => setImporting(true)}>
+            <Button variant="banner-ghost" size="lg" onClick={() => setImporting(true)}>
               <UploadIcon />
-              Import Excel
+              Import Excel / CSV
             </Button>
-            <Link to={`${base}/new`} className={buttonClasses({ size: 'lg' })}>
-              <img src={plusCircleIcon} alt="" />
+            <Link to={`${base}/new`} className={buttonClasses({ variant: 'banner', size: 'lg' })}>
+              <BannerPlusIcon />
               Add Student
             </Link>
           </div>
@@ -110,10 +112,12 @@ export function StudentsPage() {
                 <dt className="text-muted">Roll</dt>
                 <dd>{s.roll}</dd>
               </dl>
-              <StudentActions student={s} managePath={`${base}/${s.id}`} onDelete={() => setDeleting(s)} />
+              <StudentActions student={s} managePath={`${base}/${encodeURIComponent(s.id)}`} onDelete={() => setDeleting(s)} />
             </li>
           ))}
-          {visible.length === 0 && <li className="p-6 text-center text-body text-muted">No students match your search.</li>}
+          {visible.length === 0 && (
+            <li className="p-6 text-center text-body text-muted">No students match your search.</li>
+          )}
         </ul>
 
         <div className="hidden overflow-x-auto md:block">
@@ -147,7 +151,7 @@ export function StudentsPage() {
                   <td>{classText(s)}</td>
                   <td>{s.roll}</td>
                   <td className="pr-4.75">
-                    <StudentActions student={s} managePath={`${base}/${s.id}`} onDelete={() => setDeleting(s)} />
+                    <StudentActions student={s} managePath={`${base}/${encodeURIComponent(s.id)}`} onDelete={() => setDeleting(s)} />
                   </td>
                 </tr>
               ))}
@@ -178,12 +182,24 @@ export function StudentsPage() {
         This permanently removes {deleting?.name} ({deleting?.id}) from {school.name}. This cannot be undone.
       </ConfirmDialog>
 
-      <ImportDialog open={importing} onClose={() => setImporting(false)} importer={studentImporter(school.code, students, classes)} />
+      <ImportDialog
+        open={importing}
+        onClose={() => setImporting(false)}
+        importer={studentImporter(school.code, students, classes)}
+      />
     </SchoolShell>
   )
 }
 
-function StudentActions({ student, managePath, onDelete }: { student: Student; managePath: string; onDelete: () => void }) {
+function StudentActions({
+  student,
+  managePath,
+  onDelete,
+}: {
+  student: Student
+  managePath: string
+  onDelete: () => void
+}) {
   const inactive = student.status === 'inactive'
   return (
     // Phones: full-width buttons. Desktop: one right-aligned row.

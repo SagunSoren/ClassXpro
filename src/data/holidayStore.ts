@@ -15,14 +15,27 @@ export type Holiday = {
 
 // TODO: sample data until there is a backend; every school starts with these.
 const sampleHolidays: Holiday[] = [
-  { id: 'christmas-2026', date: '2026-12-25', name: 'Christmas Day', type: 'Public Holiday', description: 'Annual Christmas holiday' },
-  { id: 'republic-day-2027', date: '2027-01-26', name: 'Republic Day', type: 'Public Holiday', description: 'National holiday' },
+  {
+    id: 'christmas-2026',
+    date: '2026-12-25',
+    name: 'Christmas Day',
+    type: 'Public Holiday',
+    description: 'Annual Christmas holiday',
+  },
+  {
+    id: 'republic-day-2027',
+    date: '2027-01-26',
+    name: 'Republic Day',
+    type: 'Public Holiday',
+    description: 'National holiday',
+  },
 ]
 
 const store = createSchoolListStore(sampleHolidays)
 export const useHolidays = store.useList
 export const deleteHoliday = store.remove
 export const addHolidays = store.add
+export const upsertHolidays = store.upsert
 
 export const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const
 export type WeekDay = (typeof weekDays)[number]

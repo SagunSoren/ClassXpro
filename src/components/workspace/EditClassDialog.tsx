@@ -65,7 +65,7 @@ export function EditClassDialog({
           <Button variant="secondary" size="lg-caption" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" size="lg-caption">
+          <Button type="submit" variant="gradient" size="lg" className="rounded-card px-5">
             Save Class
           </Button>
         </>

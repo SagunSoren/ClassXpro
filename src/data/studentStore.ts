@@ -192,10 +192,85 @@ const sampleStudents: Student[] = [
   },
 ]
 
-const store = createSchoolListStore(sampleStudents)
+/** Every sample class (1-A to 5-E) gets this many students. */
+export const studentsPerSampleClass = 6
+
+const firstNames: [string, 'Son' | 'Daughter'][] = [
+  ['Ishaan', 'Son'],
+  ['Ananya', 'Daughter'],
+  ['Vihaan', 'Son'],
+  ['Saanvi', 'Daughter'],
+  ['Aditya', 'Son'],
+  ['Myra', 'Daughter'],
+  ['Reyansh', 'Son'],
+  ['Kiara', 'Daughter'],
+  ['Atharv', 'Son'],
+  ['Navya', 'Daughter'],
+  ['Krishna', 'Son'],
+  ['Aadhya', 'Daughter'],
+  ['Shaurya', 'Son'],
+  ['Pari', 'Daughter'],
+  ['Rudra', 'Son'],
+  ['Anika', 'Daughter'],
+  ['Dhruv', 'Son'],
+  ['Ira', 'Daughter'],
+  ['Kian', 'Son'],
+  ['Tara', 'Daughter'],
+]
+const surnames = [
+  'Gupta',
+  'Iyer',
+  'Das',
+  'Banerjee',
+  'Reddy',
+  'Joshi',
+  'Kapoor',
+  'Chatterjee',
+  'Rao',
+  'Bose',
+  'Malhotra',
+]
+const fatherNames = ['Rohit', 'Sanjay', 'Amit', 'Suresh', 'Manoj', 'Deepak', 'Anil', 'Rahul']
+const motherNames = ['Priya', 'Neha', 'Kavita', 'Sunita', 'Pooja', 'Anjali', 'Rekha', 'Shweta']
+
+/** Fill each sample class up to `studentsPerSampleClass`, after the hand-written students above. */
+function generatedStudents(): Student[] {
+  const list: Student[] = []
+  let n = 0
+  for (const grade of ['1', '2', '3', '4', '5'])
+    for (const section of ['A', 'B', 'C', 'D', 'E']) {
+      const classId = `${grade}-${section}`
+      const existing = sampleStudents.filter((s) => s.classId === classId).length
+      for (let roll = existing + 1; roll <= studentsPerSampleClass; roll++, n++) {
+        const [first, childRelation] = firstNames[n % firstNames.length]
+        const surname = surnames[(n * 7) % surnames.length]
+        const mother = n % 3 === 1
+        const phone = 9830000000 + n * 2
+        list.push({
+          id: `ADM${2001 + n}`,
+          name: `${first} ${surname}`,
+          classId,
+          roll: String(roll),
+          status: 'active',
+          guardian: {
+            childRelation,
+            type: mother ? 'Mother' : 'Father',
+            firstName: mother ? motherNames[n % motherNames.length] : fatherNames[n % fatherNames.length],
+            lastName: surname,
+            mobile: String(phone),
+            emergencyMobile: String(phone + 1),
+          },
+        })
+      }
+    }
+  return list
+}
+
+const store = createSchoolListStore([...sampleStudents, ...generatedStudents()])
 export const useStudents = store.useList
 export const deleteStudent = store.remove
 export const addStudents = store.add
+export const upsertStudents = store.upsert
 
 /** Roll numbers may hold letters ("A-12"), so sort them like text but with numbers in order (2 before 10). */
 export const compareRolls = (a: string, b: string) =>
@@ -212,4 +287,30 @@ export function updateStudent(schoolCode: string, id: string, changes: Partial<O
 /** Move every student of a class to its new id after the class is renamed. */
 export function renameStudentClass(schoolCode: string, from: string, to: string) {
   store.update(schoolCode, (list) => list.map((s) => (s.classId === from ? { ...s, classId: to } : s)))
+}
+
+/**
+ * Next admission number for a class, e.g. "THS01/5A/003". It is permanent, so it
+ * keeps the class it was first given even if the student moves later.
+ */
+export function nextAdmissionNumber(schoolCode: string, grade: string, section: string, taken: Student[]) {
+  const prefix = `${schoolCode}/${grade}${section}/`.toUpperCase()
+  const used = taken
+    .filter((s) => s.id.toUpperCase().startsWith(prefix))
+    .map((s) => Number(s.id.slice(prefix.length)) || 0)
+  return `${prefix}${String(Math.max(0, ...used) + 1).padStart(3, '0')}`
+}
+
+/**
+ * Make room for a numeric roll number: every other student in the class whose
+ * numeric roll is at or above it moves down by one (keeping zero padding, so 009 → 010).
+ */
+export function shiftRolls(schoolCode: string, classId: string, fromRoll: string, exceptId?: string) {
+  const start = Number(fromRoll)
+  store.update(schoolCode, (list) =>
+    list.map((s) => {
+      if (s.classId !== classId || s.id === exceptId || !/^\d+$/.test(s.roll) || Number(s.roll) < start) return s
+      return { ...s, roll: String(Number(s.roll) + 1).padStart(s.roll.length, '0') }
+    }),
+  )
 }

@@ -1,6 +1,7 @@
 import type { ButtonHTMLAttributes } from 'react'
 
-type ButtonVariant = 'primary' | 'gradient' | 'secondary' | 'soft' | 'danger' | 'danger-soft' | 'success-soft'
+type ButtonVariant =
+  'primary' | 'gradient' | 'banner' | 'banner-ghost' | 'secondary' | 'soft' | 'danger' | 'danger-soft' | 'success-soft'
 type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'lg-caption' | 'icon'
 
 const variants: Record<ButtonVariant, string> = {
@@ -8,6 +9,9 @@ const variants: Record<ButtonVariant, string> = {
   // Blue-to-cyan call to action, e.g. Update Password.
   gradient:
     'bg-linear-to-r from-[#1d4ed8] to-[#0ea5d9] font-semibold text-white shadow-[0_4px_12px_rgb(29_78_216/0.3)] hover:opacity-90',
+  // For use on the blue BannerHeader: solid white, and see-through white.
+  banner: 'bg-surface font-semibold text-primary shadow-card hover:bg-primary-50',
+  'banner-ghost': 'border border-white/40 bg-white/15 font-semibold text-white hover:bg-white/25',
   secondary: 'border border-line bg-surface text-copy hover:bg-subtle',
   soft: 'border border-info bg-primary/5 text-primary hover:bg-primary/10',
   danger: 'bg-danger-solid text-white hover:bg-danger-solid/90',
@@ -27,7 +31,10 @@ const sizes: Record<ButtonSize, string> = {
 }
 
 /** Shared classes so links (e.g. router <Link>) can look like buttons. */
-export function buttonClasses({ variant = 'primary', size = 'md' }: { variant?: ButtonVariant; size?: ButtonSize } = {}) {
+export function buttonClasses({
+  variant = 'primary',
+  size = 'md',
+}: { variant?: ButtonVariant; size?: ButtonSize } = {}) {
   return `inline-flex shrink-0 items-center justify-center rounded-control font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60 ${variants[variant]} ${sizes[size]}`
 }
 

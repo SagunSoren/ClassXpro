@@ -194,7 +194,7 @@ export function AddTeacherPage() {
           <Button variant="secondary" size="lg-caption" onClick={() => navigate(backPath)}>
             Cancel
           </Button>
-          <Button type="submit" size="lg-caption">
+          <Button type="submit" variant="gradient" size="lg" className="rounded-card px-5">
             {editing ? 'Save Changes' : 'Save Teacher'}
           </Button>
         </div>

@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react'
 import { notifySuccess } from '../components/ui/notify'
 import { Link, useParams } from 'react-router'
-import plusCircleIcon from '../assets/icons/plus-circle.svg'
-import { PageHeader } from '../components/layout/AppShell'
+import { BannerHeader, BannerPlusIcon } from '../components/layout/BannerHeader'
 import { SchoolShell, workspacePath } from '../components/layout/SchoolShell'
 import { TrashIcon } from '../components/schools/SchoolTableParts'
 import { UploadIcon } from '../components/workspace/WorkspaceParts'
@@ -41,23 +40,23 @@ export function HolidaysPage() {
 
   return (
     <SchoolShell school={school}>
-      <PageHeader
+      <BannerHeader
         title="Holidays & Academic Calendar"
         description={
           // Narrowed as in the design, so the buttons stay beside it on desktop.
           <span className="block max-w-[545px]">
-            Configure the academic year and scheduled holidays. Weekly off days are set in School Settings. Attendance cannot be taken on weekly off
-            days or holidays.
+            Configure the academic year and scheduled holidays. Weekly off days are set in School Settings. Attendance
+            cannot be taken on weekly off days or holidays.
           </span>
         }
         actions={
           <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:gap-3">
-            <Button variant="secondary" size="lg" onClick={() => setImporting(true)}>
+            <Button variant="banner-ghost" size="lg" onClick={() => setImporting(true)}>
               <UploadIcon />
-              Import Excel
+              Import Excel / CSV
             </Button>
-            <Button size="lg" onClick={() => setAdding(true)}>
-              <img src={plusCircleIcon} alt="" />
+            <Button variant="banner" size="lg" onClick={() => setAdding(true)}>
+              <BannerPlusIcon />
               Add Holidays
             </Button>
           </div>

@@ -1,5 +1,5 @@
 import { createSchoolListStore } from './schoolListStore'
-import { renameStudentClass } from './studentStore'
+import { renameStudentClass, studentsPerSampleClass } from './studentStore'
 import { renameClassAssignments } from './teacherStore'
 import type { SchoolStatus } from './schools'
 
@@ -15,16 +15,21 @@ export type SchoolClass = {
 }
 
 /** Sample classes given to every school until real data exists. */
-const sampleClasses: SchoolClass[] = [
-  { id: '1-A', grade: '1', section: 'A', students: 40, status: 'active' },
-  { id: '1-B', grade: '1', section: 'B', students: 40, status: 'active' },
-  { id: '5-A', grade: '5', section: 'A', students: 40, status: 'inactive' },
-]
+const sampleClasses: SchoolClass[] = ['1', '2', '3', '4', '5'].flatMap((grade) =>
+  ['A', 'B', 'C', 'D', 'E'].map((section) => ({
+    id: `${grade}-${section}`,
+    grade,
+    section,
+    students: studentsPerSampleClass,
+    status: 'active' as const,
+  })),
+)
 
 const store = createSchoolListStore(sampleClasses)
 export const useClasses = store.useList
 export const deleteClass = store.remove
 export const addClasses = store.add
+export const upsertClasses = store.upsert
 
 /** "1 - A" */
 export function classLabel(c: Pick<SchoolClass, 'grade' | 'section'>) {
