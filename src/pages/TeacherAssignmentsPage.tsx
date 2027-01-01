@@ -35,14 +35,17 @@ export function TeacherAssignmentsPage() {
   // Class to open the assign pop-up on ('' = none chosen); null = closed.
   const [assigning, setAssigning] = useState<string | null>(null)
 
-  // Only classes that have at least one teacher are listed.
+  // Every class is listed; classes with no teacher show as Unassigned.
   const assignments = useMemo<Assignment[]>(
     () =>
-      classes
-        .map((c) => ({ schoolClass: c, teachers: teachers.filter((t) => t.classIds.includes(c.id)) }))
-        .filter((a) => a.teachers.length > 0),
+      [...classes]
+        .sort(
+          (a, b) => a.grade.localeCompare(b.grade, undefined, { numeric: true }) || a.section.localeCompare(b.section),
+        )
+        .map((c) => ({ schoolClass: c, teachers: teachers.filter((t) => t.classIds.includes(c.id)) })),
     [classes, teachers],
   )
+  const unassignedCount = assignments.filter((a) => a.teachers.length === 0).length
 
   const classOptions = useMemo(
     () => [
@@ -59,12 +62,15 @@ export function TeacherAssignmentsPage() {
     return assignments.filter(
       (a) =>
         (activeClass === 'all' || a.schoolClass.id === activeClass) &&
-        (!q || a.teachers.some((t) => t.name.toLowerCase().includes(q) || t.email.toLowerCase().includes(q))),
+        (!q ||
+          shortLabel(a.schoolClass).toLowerCase().includes(q) ||
+          (a.teachers.length === 0 && 'unassigned'.includes(q)) ||
+          a.teachers.some((t) => t.name.toLowerCase().includes(q) || t.email.toLowerCase().includes(q))),
     )
   }, [assignments, query, activeClass])
 
   if (!school) return <SchoolNotFound />
-  const removingLabel = removing ? classLabel(removing.schoolClass) : ''
+  const removingLabel = removing ? shortLabel(removing.schoolClass) : ''
 
   return (
     <SchoolShell school={school}>
@@ -87,12 +93,17 @@ export function TeacherAssignmentsPage() {
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface p-4 sm:gap-4 sm:py-4.75 sm:pr-4.75 sm:pl-6">
         <SearchInput
-          label="Search by teacher"
-          placeholder="Search teacher"
+          label="Search by teacher or class"
+          placeholder="Search teacher / class"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           className="w-full max-w-[442px]"
         />
+        {unassignedCount > 0 && (
+          <p className="text-caption font-medium text-warning sm:ml-auto">
+            {unassignedCount} class{unassignedCount === 1 ? '' : 'es'} unassigned
+          </p>
+        )}
         <Select
           label="Filter by class"
           options={classOptions}
@@ -109,8 +120,9 @@ export function TeacherAssignmentsPage() {
             <li key={a.schoolClass.id} className="flex flex-col gap-3 p-4 text-caption text-copy">
               <div className="flex items-center gap-2">
                 <StatusDot status={a.schoolClass.status} />
-                <p className="text-body font-medium text-ink">{classLabel(a.schoolClass)}</p>
+                <p className="text-body font-medium text-ink">{shortLabel(a.schoolClass)}</p>
               </div>
+              {a.teachers.length === 0 && <p className="font-medium text-warning">Unassigned</p>}
               <ul className="flex flex-col gap-1.5">
                 {a.teachers.map((t) => (
                   <li key={t.id} className="min-w-0">
@@ -127,7 +139,7 @@ export function TeacherAssignmentsPage() {
             </li>
           ))}
           {visible.length === 0 && (
-            <li className="p-6 text-center text-body text-muted">No assignments match your search.</li>
+            <li className="p-6 text-center text-body text-muted">No classes match your search.</li>
           )}
         </ul>
 
@@ -143,7 +155,7 @@ export function TeacherAssignmentsPage() {
               <tr className="h-10 font-semibold">
                 <th className="pl-6">Class-Section</th>
                 <th>Assigned Teacher(s)</th>
-                <th>Email (Login ID)</th>
+                <th>Mail</th>
                 <th className="pr-4.75 text-right">Action</th>
               </tr>
             </thead>
@@ -153,11 +165,12 @@ export function TeacherAssignmentsPage() {
                   <td className="pl-6">
                     <div className="flex items-center gap-2">
                       <StatusDot status={a.schoolClass.status} />
-                      <span className="text-body font-medium text-ink">{classLabel(a.schoolClass)}</span>
+                      <span className="text-body font-medium text-ink">{shortLabel(a.schoolClass)}</span>
                     </div>
                   </td>
                   {/* One line per teacher, so each name sits beside its email. */}
                   <td className="py-3 pr-4">
+                    {a.teachers.length === 0 && <p className="leading-6 font-medium text-warning">Unassigned</p>}
                     {a.teachers.map((t) => (
                       <p key={t.id} className="truncate leading-6">
                         {t.name}
@@ -165,6 +178,7 @@ export function TeacherAssignmentsPage() {
                     ))}
                   </td>
                   <td className="py-3 pr-4">
+                    {a.teachers.length === 0 && <p className="leading-6">-</p>}
                     {a.teachers.map((t) => (
                       <p key={t.id} className="truncate leading-6">
                         {t.email}
@@ -183,7 +197,7 @@ export function TeacherAssignmentsPage() {
               {visible.length === 0 && (
                 <tr className="h-16.5">
                   <td colSpan={4} className="text-center text-body text-muted">
-                    No assignments match your search.
+                    No classes match your search.
                   </td>
                 </tr>
               )}
@@ -226,6 +240,9 @@ export function TeacherAssignmentsPage() {
   )
 }
 
+/** "5-A" */
+const shortLabel = (c: SchoolClass) => classLabel(c).replace(' - ', '-')
+
 function AssignmentActions({
   assignment,
   onManage,
@@ -235,32 +252,45 @@ function AssignmentActions({
   onManage: () => void
   onRemove: () => void
 }) {
-  const label = classLabel(assignment.schoolClass)
-  const inactive = assignment.schoolClass.status === 'inactive'
+  const label = shortLabel(assignment.schoolClass)
+  const assigned = assignment.teachers.length > 0
   return (
-    // Phones: full-width buttons. Desktop: one right-aligned row.
-    <div className="grid grid-cols-2 gap-2 md:flex md:items-center md:justify-end">
-      {/* As in the design, only inactive classes offer Delete. */}
-      {inactive && (
-        <Button
-          variant="danger-soft"
-          size="sm"
-          onClick={onRemove}
-          aria-label={`Delete the assignment for class ${label}`}
-        >
-          <TrashIcon />
-          Delete
-        </Button>
-      )}
+    <div className="flex items-center gap-2 md:justify-end">
       <Button
-        variant="secondary"
+        variant="soft"
         size="sm"
         onClick={onManage}
-        aria-label={`Manage the assignment for class ${label}`}
-        className={inactive ? '' : 'col-span-2'}
+        aria-label={`${assigned ? 'Edit the teachers for' : 'Assign a teacher to'} class ${label}`}
+        className={`flex-1 gap-1.5 md:flex-none ${assigned ? 'md:w-20' : 'md:w-[calc(var(--spacing)*20+var(--spacing)*2+var(--spacing-control))]'}`}
       >
-        Manage
+        <PencilIcon />
+        {assigned ? 'Edit' : 'Assign'}
       </Button>
+      {assigned && (
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={`Delete the assignment for class ${label}`}
+          title="Delete assignment"
+          className="flex size-control shrink-0 cursor-pointer items-center justify-center rounded-control text-danger transition-colors hover:bg-danger-bg [&>svg]:size-5.5"
+        >
+          <TrashIcon />
+        </button>
+      )}
     </div>
   )
 }
+
+const PencilIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinejoin="round"
+    className="size-4"
+    aria-hidden="true"
+  >
+    <path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+  </svg>
+)

@@ -6,6 +6,10 @@ import { AccountSettingsPage, ProfilePage } from './pages/ProfilePage'
 import { ViewTeacherPage } from './pages/ViewTeacherPage'
 import { ViewStudentPage } from './pages/ViewStudentPage'
 import { CorrectAttendancePage } from './pages/CorrectAttendancePage'
+import { AuditLogPage } from './pages/AuditLogPage'
+import { EventsPage } from './pages/EventsPage'
+import { NoticesPage } from './pages/NoticesPage'
+import { PromoteStudentsPage } from './pages/PromoteStudentsPage'
 import { AddStudentPage } from './pages/AddStudentPage'
 import { AddTeacherPage } from './pages/AddTeacherPage'
 import { AttendancePage } from './pages/AttendancePage'
@@ -58,6 +62,9 @@ function App() {
         <Route path="/schools/:code/workspace/attendance" element={<AttendancePage />} />
         <Route path="/schools/:code/workspace/reports" element={<ReportsPage />} />
         <Route path="/schools/:code/workspace/settings" element={<SchoolSettingsPage />} />
+        <Route path="/schools/:code/workspace/events" element={<EventsPage />} />
+        <Route path="/schools/:code/workspace/notices" element={<NoticesPage />} />
+        <Route path="/schools/:code/workspace/audit-log" element={<AuditLogPage />} />
         <Route path="/schools/:code/workspace/:section" element={<SchoolSectionPage />} />
 
         {/* Not built yet */}
@@ -65,10 +72,13 @@ function App() {
         <Route path="/schools/:code/workspace/teachers/:teacherId" element={<ViewTeacherPage />} />
         <Route path="/schools/:code/workspace/teachers/:teacherId/edit" element={<AddTeacherPage />} />
         <Route path="/schools/:code/workspace/students/new" element={<AddStudentPage />} />
+        <Route path="/schools/:code/workspace/students/promote" element={<PromoteStudentsPage />} />
         <Route path="/schools/:code/workspace/students/:studentId" element={<ViewStudentPage />} />
         <Route path="/schools/:code/workspace/students/:studentId/edit" element={<AddStudentPage />} />
-        <Route path="/schools/:code/workspace/holidays/:holidayId" element={<SchoolSectionPage title="Manage Holiday" />} />
-        <Route path="/schools/:code/workspace/attendance/teachers/:teacherId" element={<SchoolSectionPage title="Correct Teacher Check-In" />} />
+        <Route
+          path="/schools/:code/workspace/attendance/teachers/:teacherId"
+          element={<SchoolSectionPage title="Correct Teacher Check-In" />}
+        />
         <Route path="/schools/:code/workspace/attendance/:classId" element={<CorrectAttendancePage />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/settings" element={<AccountSettingsPage />} />

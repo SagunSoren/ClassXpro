@@ -74,7 +74,7 @@ export function useRegister(
     const today = todayIso()
     const dayStates = dates.map((d): DayState => {
       if (d > today) return 'future'
-      if (noSchoolReason(d, offDays, holidays)) return 'closed'
+      if (noSchoolReason(d, offDays, holidays, cls)) return 'closed'
       return classRecord(cls.id, classIndex, cls.students, teacher, d).kind === 'submitted' ? 'taken' : 'not-taken'
     })
     const rows = students

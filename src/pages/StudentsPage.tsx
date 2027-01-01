@@ -39,10 +39,10 @@ export function StudentsPage() {
   // If the chosen class was deleted, show everyone.
   const activeClass = classOptions.some((o) => o.value === classFilter) ? classFilter : 'all'
 
-  /** "5 - A"; falls back to the stored id if the class has since been deleted. */
+  /** "5-A"; falls back to the stored id if the class has since been deleted. */
   const classText = (s: Student) => {
     const c = classes.find((c) => c.id === s.classId)
-    return c ? classLabel(c) : s.classId
+    return c ? classLabel(c).replace(' - ', '-') : s.classId
   }
 
   const visible = useMemo(() => {
@@ -66,11 +66,15 @@ export function StudentsPage() {
         description="Manage students, import from Excel, and download student login credentials."
         actions={
           <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:gap-3">
+            <Link to={`${base}/promote`} className={buttonClasses({ variant: 'banner-ghost', size: 'lg' })}>
+              <PromoteIcon />
+              Promote Students
+            </Link>
             <Button variant="banner-ghost" size="lg" onClick={() => setImporting(true)}>
               <UploadIcon />
-              Import Excel / CSV
+              Import Excel
             </Button>
-            <Link to={`${base}/new`} className={buttonClasses({ variant: 'banner', size: 'lg' })}>
+            <Link to={`${base}/new`} className={`${buttonClasses({ variant: 'banner', size: 'lg' })} col-span-2`}>
               <BannerPlusIcon />
               Add Student
             </Link>
@@ -112,7 +116,12 @@ export function StudentsPage() {
                 <dt className="text-muted">Roll</dt>
                 <dd>{s.roll}</dd>
               </dl>
-              <StudentActions student={s} managePath={`${base}/${encodeURIComponent(s.id)}`} onDelete={() => setDeleting(s)} />
+              <StudentActions
+                student={s}
+                managePath={`${base}/${encodeURIComponent(s.id)}`}
+                classPath={`${workspacePath(school.code, 'classes')}/${encodeURIComponent(s.classId)}`}
+                onDelete={() => setDeleting(s)}
+              />
             </li>
           ))}
           {visible.length === 0 && (
@@ -127,7 +136,7 @@ export function StudentsPage() {
               <col className="w-[210px]" />
               <col className="w-[170px]" />
               <col />
-              <col className="w-[220px]" />
+              <col className="w-[300px]" />
             </colgroup>
             <thead className="border-b-[0.5px] border-line bg-canvas">
               <tr className="h-10 font-semibold">
@@ -151,7 +160,12 @@ export function StudentsPage() {
                   <td>{classText(s)}</td>
                   <td>{s.roll}</td>
                   <td className="pr-4.75">
-                    <StudentActions student={s} managePath={`${base}/${encodeURIComponent(s.id)}`} onDelete={() => setDeleting(s)} />
+                    <StudentActions
+                      student={s}
+                      managePath={`${base}/${encodeURIComponent(s.id)}`}
+                      classPath={`${workspacePath(school.code, 'classes')}/${encodeURIComponent(s.classId)}`}
+                      onDelete={() => setDeleting(s)}
+                    />
                   </td>
                 </tr>
               ))}
@@ -194,10 +208,12 @@ export function StudentsPage() {
 function StudentActions({
   student,
   managePath,
+  classPath,
   onDelete,
 }: {
   student: Student
   managePath: string
+  classPath: string
   onDelete: () => void
 }) {
   const inactive = student.status === 'inactive'
@@ -212,12 +228,43 @@ function StudentActions({
         </Button>
       )}
       <Link
+        to={classPath}
+        aria-label={`View class of ${student.name}`}
+        className={`${buttonClasses({ variant: 'soft', size: 'sm' })} gap-1.5`}
+      >
+        <ShareIcon />
+        View Class
+      </Link>
+      <Link
         to={managePath}
         aria-label={`Manage ${student.name}`}
-        className={`${buttonClasses({ variant: 'secondary', size: 'sm' })} ${inactive ? '' : 'col-span-2'}`}
+        className={`${buttonClasses({ variant: 'secondary', size: 'sm' })} md:w-22 ${inactive ? 'col-span-2' : ''}`}
       >
         Manage
       </Link>
     </div>
   )
 }
+
+const PromoteIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    className="size-4.5"
+    aria-hidden="true"
+  >
+    <path d="M7 17 17 7M8 7h9v9" />
+  </svg>
+)
+
+const ShareIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="size-4" aria-hidden="true">
+    <circle cx="18" cy="5" r="3" />
+    <circle cx="6" cy="12" r="3" />
+    <circle cx="18" cy="19" r="3" />
+    <path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" />
+  </svg>
+)

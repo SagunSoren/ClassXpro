@@ -4,12 +4,12 @@ import { SchoolShell, workspacePath } from '../components/layout/SchoolShell'
 import {
   AbsentBadge,
   CheckedInBadge,
-  DateField,
   NoSchoolBadge,
   NotTakenBadge,
   SubmittedBadge,
 } from '../components/workspace/WorkspaceParts'
 import { buttonClasses } from '../components/ui/Button'
+import { GradientStatCard } from '../components/ui/GradientStatCard'
 import { Select } from '../components/ui/Select'
 import {
   classRecord,
@@ -24,7 +24,7 @@ import { todayIso } from '../data/schoolDay'
 import { useSchool } from '../data/schoolStore'
 import { useStudents } from '../data/studentStore'
 import { useTeachers, type Teacher } from '../data/teacherStore'
-import { SchoolNotFound } from './SchoolWorkspacePage'
+import { DayNavigator, SchoolNotFound } from './SchoolWorkspacePage'
 
 // Built from a screenshot (Figma's API limit was reached), so spacing is scaled
 // from that image rather than read from the design file.
@@ -78,21 +78,31 @@ export function AttendancePage() {
     return [
       {
         cls: c,
-        label: classLabel(c),
+        label: classLabel(c).replace(' - ', '-'),
         teacher: names.join(', ') || '—',
-        record: closed
-          ? null
-          : classRecord(
-              c.id,
-              i,
-              c.students,
-              names[0],
-              date,
-              students.filter((s) => s.classId === c.id).map((s) => s.id),
-            ),
+        // Holidays for only some classes close just those rows.
+        closed: closed ?? noSchoolReason(date, offDays, holidays, c),
+        record:
+          (closed ?? noSchoolReason(date, offDays, holidays, c))
+            ? null
+            : classRecord(
+                c.id,
+                i,
+                c.students,
+                names[0],
+                date,
+                students.filter((s) => s.classId === c.id).map((s) => s.id),
+              ),
       },
     ]
   })
+
+  // Totals for the tiles, over the classes shown (and open) on this day.
+  const open = rows.filter((r) => !r.closed)
+  const submitted = open.flatMap((r) => (r.record?.kind === 'submitted' ? [r.record] : []))
+  const present = submitted.reduce((n, r) => n + r.present, 0)
+  const absent = submitted.reduce((n, r) => n + r.absent, 0)
+  const overall = present + absent ? Math.round((present / (present + absent)) * 100) : null
 
   return (
     <SchoolShell school={school}>
@@ -100,10 +110,14 @@ export function AttendancePage() {
         title="Attendance Management"
         description={
           <span className="block max-w-[650px]">
-            View daily attendance, correct submitted records with audit history, and manage teacher check-ins.
+            View daily attendance, open View / Correct to toggle P or A for any student, and manage teacher check-ins.
           </span>
         }
-        actions={<DateField value={date} onChange={setDate} className="w-full sm:w-[158px]" />}
+        actions={
+          <div className="rounded-card bg-surface p-2 shadow-card">
+            <DayNavigator date={date} onChange={setDate} />
+          </div>
+        }
       />
 
       <div className="mt-6 flex flex-col gap-2 rounded-card border border-line bg-surface p-4 sm:flex-row sm:items-center sm:gap-3.5 sm:px-5.5 sm:py-4.5">
@@ -135,6 +149,35 @@ export function AttendancePage() {
         )}
       </div>
 
+      {section === 'students' && (
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <GradientStatCard
+            tone="blue"
+            label="Classes Submitted"
+            value={`${submitted.length} / ${open.length}`}
+            caption={closed ? 'No school on this day' : `${open.length - submitted.length} not taken yet`}
+          />
+          <GradientStatCard
+            tone="green"
+            label={`Students Present (${date})`}
+            value={present}
+            caption="From submitted classes"
+          />
+          <GradientStatCard
+            tone="red"
+            label={`Students Absent (${date})`}
+            value={absent}
+            caption="From submitted classes"
+          />
+          <GradientStatCard
+            tone="orange"
+            label="Overall Attendance %"
+            value={overall === null ? '—' : `${overall}%`}
+            caption={grade ? `Class ${grade}` : 'All classes'}
+          />
+        </div>
+      )}
+
       {section === 'teachers' ? (
         <TeacherCheckIns
           teachers={teachers.filter((t) => t.status === 'active')}
@@ -159,7 +202,7 @@ export function AttendancePage() {
               <li key={r.cls.id} className="flex flex-col gap-3 p-4 text-caption text-copy">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-body font-medium text-ink">{r.label}</p>
-                  <RecordBadge record={r.record} closed={closed} />
+                  <RecordBadge record={r.record} closed={r.closed} />
                 </div>
                 <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
                   <dt className="text-muted">Teacher</dt>
@@ -216,7 +259,7 @@ export function AttendancePage() {
                       {r.record?.kind === 'submitted' ? r.record.absent : '-'}
                     </td>
                     <td>
-                      <RecordBadge record={r.record} closed={closed} />
+                      <RecordBadge record={r.record} closed={r.closed} />
                     </td>
                     <td className="truncate pr-4">{lastModified(r.record)}</td>
                     <td className="pr-4 text-right">

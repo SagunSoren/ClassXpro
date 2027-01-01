@@ -10,6 +10,7 @@ import { Select } from '../components/ui/Select'
 import { NameFields, emptyName, joinName, nameErrors, splitName, type NameParts } from '../components/ui/NameFields'
 import { TextField } from '../components/ui/TextField'
 import { useClasses } from '../data/classStore'
+import { todayIso } from '../data/schoolDay'
 import { useSchool } from '../data/schoolStore'
 import {
   addStudents,
@@ -163,7 +164,9 @@ export function AddStudentPage() {
 
     // TODO: send to the backend (which sets the password) instead of the in-memory store.
     const id = nextAdmissionNumber(school!.code, chosenClass!.grade, chosenClass!.section, students)
-    addStudents(school!.code, [{ id, name, classId, roll, status: 'active', guardian: toGuardian(guardian) }])
+    addStudents(school!.code, [
+      { id, name, classId, roll, status: 'active', guardian: toGuardian(guardian), admittedOn: todayIso() },
+    ])
     notifySuccess('Student Added', `Student ${name} was added with admission number ${id}.`)
     navigate(listPath)
   }

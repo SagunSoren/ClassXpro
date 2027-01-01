@@ -2,7 +2,14 @@
 // record are skipped, fill its blanks, or overwrite it, as chosen in the pop-up.
 // A file with any bad row imports nothing.
 import { classLabel, upsertClasses, type SchoolClass } from '../../data/classStore'
-import { upsertHolidays, type Holiday, type HolidayType } from '../../data/holidayStore'
+import {
+  addHolidays,
+  holidayCategories,
+  updateHoliday,
+  type Holiday,
+  type HolidayInput,
+  type HolidayScope,
+} from '../../data/holidayStore'
 import {
   upsertStudents,
   guardianErrors,
@@ -205,26 +212,70 @@ export function assignmentImporter(
   }
 }
 
-const holidayTypes: HolidayType[] = ['Public Holiday', 'School Holiday', 'Festival']
+/** A holiday row: new rows have an empty id; rows matching an existing holiday carry its id. */
+type HolidayRow = HolidayInput & { id: string }
 
-export function holidayImporter(schoolCode: string, existing: Holiday[]): Importer<Holiday> {
+/** "All" / blank → whole school; "5-8" or "5" → class range; "1-A; 2-B" → those class-sections. */
+function parseScope(value: string, classes: SchoolClass[]): HolidayScope | string {
+  const v = value.trim()
+  if (!v || /^(all|entire school|all classes)$/i.test(v)) return { kind: 'all' }
+  const range = /^(?:class\s*)?(\d{1,2})(?:\s*(?:-|–|to)\s*(\d{1,2}))?$/i.exec(v)
+  if (range) {
+    const from = Number(range[1])
+    const to = Number(range[2] ?? range[1])
+    return from <= to ? { kind: 'range', from, to } : 'Applicable Classes range must go from low to high, e.g. 5-8.'
+  }
+  const ids = v
+    .split(/[;,]/)
+    .map((x) => normaliseClass(x.trim()))
+    .filter(Boolean)
+  const unknown = ids.filter((id) => !classes.some((c) => c.id === id))
+  if (unknown.length) return `Unknown class-section: ${unknown.join(', ')}.`
+  return { kind: 'classes', ids }
+}
+
+export function holidayImporter(schoolCode: string, existing: Holiday[], classes: SchoolClass[]): Importer<HolidayRow> {
+  const isDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v))
   return {
     title: 'Import Holidays',
     templateName: 'holidays',
-    columns: ['Date', 'Holiday Name', 'Type', 'Description'],
-    example: [['2027-03-14', 'Holi', 'Festival', 'Festival of colours']],
+    columns: ['Start Date', 'End Date', 'Holiday Name', 'Category', 'Applicable Classes', 'Description'],
+    example: [
+      ['2027-03-14', '', 'Holi', 'Festival Holidays', 'All', 'Festival of colours'],
+      ['2027-05-15', '2027-06-30', 'Summer Vacation', 'Summer Holidays', '1-10', 'Summer break'],
+    ],
     parse: (r, accepted) => {
-      const valid = /^\d{4}-\d{2}-\d{2}$/.test(r.Date) && !Number.isNaN(Date.parse(r.Date))
-      if (!valid) return 'Date must be YYYY-MM-DD, e.g. 2027-03-14.'
-      if (accepted.some((h) => h.date === r.Date)) return `${r.Date} appears twice in the file.`
+      const date = r['Start Date']
+      const end = r['End Date'] || date
+      if (!isDate(date)) return 'Start Date must be YYYY-MM-DD, e.g. 2027-03-14.'
+      if (!isDate(end)) return 'End Date must be YYYY-MM-DD or empty.'
+      if (end < date) return 'End Date is before Start Date.'
+      if (accepted.some((h) => h.date === date)) return `${date} appears twice in the file.`
       if (!r['Holiday Name']) return 'Holiday Name is empty.'
-      const type = holidayTypes.find((t) => t.toLowerCase() === r.Type.toLowerCase())
-      if (!type) return `Type must be one of: ${holidayTypes.join(', ')}.`
-      const id = `${r['Holiday Name'].toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${r.Date}`
-      return { id, date: r.Date, name: r['Holiday Name'], type, description: r.Description }
+      const category = holidayCategories.find((t) => t.toLowerCase() === r.Category.toLowerCase())
+      if (!category) return `Category must be one of: ${holidayCategories.join(', ')}.`
+      const scope = parseScope(r['Applicable Classes'], classes)
+      if (typeof scope === 'string') return scope
+      return {
+        id: existing.find((x) => x.date === date)?.id ?? '',
+        date,
+        endDate: end === date ? undefined : end,
+        name: r['Holiday Name'],
+        category,
+        scope,
+        description: r.Description,
+      }
     },
     findExisting: (h) => existing.find((x) => x.date === h.date),
-    save: (items) => upsertHolidays(schoolCode, items),
+    save: (items) => {
+      // Strip the stored-only fields before saving, so the audit trail compares like with like.
+      const input = ({ id: _id, ...rest }: HolidayRow & Partial<Holiday>): HolidayInput => {
+        const { status: _s, createdBy: _b, createdAt: _a, ...fields } = rest
+        return fields
+      }
+      addHolidays(schoolCode, items.filter((h) => !h.id).map(input))
+      for (const h of items.filter((x) => x.id)) updateHoliday(schoolCode, h.id, input(h))
+    },
     count: (n) => plural(n, 'holiday'),
   }
 }

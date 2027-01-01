@@ -7,7 +7,7 @@ import { SchoolShell, schoolSections, workspacePath } from '../components/layout
 import { buttonClasses } from '../components/ui/Button'
 import { NotTakenBadge } from '../components/workspace/WorkspaceParts'
 import { GradientStatCard } from '../components/ui/GradientStatCard'
-import { latestNotices, upcomingEvents } from '../data/eventStore'
+import { eventTime, latestNotices, upcomingEvents, useEvents, useNotices } from '../data/eventStore'
 import { useSchool } from '../data/schoolStore'
 import { getSchoolDay, todayIso } from '../data/schoolDay'
 
@@ -18,6 +18,8 @@ import { getSchoolDay, todayIso } from '../data/schoolDay'
 export function SchoolWorkspacePage() {
   const school = useSchool(useParams().code ?? '')
   const [date, setDate] = useState(todayIso)
+  const allEvents = useEvents(school?.code)
+  const allNotices = useNotices(school?.code)
   if (!school) return <SchoolNotFound />
 
   const day = getSchoolDay(school.code, date)
@@ -25,8 +27,8 @@ export function SchoolWorkspacePage() {
 
   const isToday = date === todayIso()
   const studentsTotal = day.studentsPresent + day.studentsAbsent
-  const events = upcomingEvents(school.code, date)
-  const notices = latestNotices(school.code)
+  const events = upcomingEvents(allEvents, date)
+  const notices = latestNotices(allNotices, todayIso())
 
   return (
     <SchoolShell school={school}>
@@ -158,7 +160,7 @@ export function SchoolWorkspacePage() {
           items={events.map((e) => ({
             id: e.id,
             title: e.title,
-            detail: `${e.date} · ${e.time} · ${e.venue}`,
+            detail: [e.date, eventTime(e), e.venue].filter(Boolean).join(' · '),
           }))}
         />
         <FeedCard
@@ -214,7 +216,8 @@ function OpenAttendanceLink({ to, classLabel }: { to: string; classLabel: string
 }
 
 /** ‹ [date] › : step a day back or forward, or click the date to pick one. Future dates are not allowed. */
-function DayNavigator({ date, onChange }: { date: string; onChange: (date: string) => void }) {
+/** ‹ date › stepper with a date picker; no future dates. */
+export function DayNavigator({ date, onChange }: { date: string; onChange: (date: string) => void }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const today = todayIso()
   const shift = (days: number) => {

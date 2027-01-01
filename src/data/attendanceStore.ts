@@ -1,6 +1,7 @@
 // Sample attendance records, generated from the class, student, holiday and
 // off-day data so every page agrees. TODO: load real records from the backend.
 import { useSyncExternalStore } from 'react'
+import { currentActor, type Actor } from './holidayStore'
 import { todayIso } from './schoolDay'
 
 // Corrections an admin has made on the View / Correct page. In-memory, so they
@@ -21,14 +22,76 @@ export function useAttendanceVersion() {
   )
 }
 
+export type AttendanceAuditEntry = {
+  id: string
+  /** ISO timestamp of the change. */
+  at: string
+  /** The school day whose mark changed, YYYY-MM-DD. */
+  attDate: string
+  classId: string
+  studentId: string
+  /** Mark before the change; null when the register hadn't been taken that day. */
+  from: 'P' | 'A' | null
+  to: 'P' | 'A'
+  by: Actor
+  source: 'Manual Toggle' | 'Class Submission'
+}
+
+// Append-only change history. It is never edited or deleted. In memory, so it is lost on reload.
+// TODO: keep it on the backend; attendance is shared by every school's sample data for now.
+const auditLog: AttendanceAuditEntry[] = []
+let auditId = 0
+
+/** Every recorded attendance change, newest first. Re-render with useAttendanceVersion. */
+export const attendanceAudit = (): readonly AttendanceAuditEntry[] => auditLog
+
+/** How many times a student's attendance has been corrected by hand (their audit changes). */
+export const studentCorrectionCount = (studentId: string) =>
+  auditLog.filter((e) => e.studentId === studentId && e.source === 'Manual Toggle').length
+
 /** Set a student's mark for a day. Marking a not-taken day counts that day as taken for the class. */
-export function correctMark(classId: string, studentId: string, date: string, mark: 'P' | 'A') {
-  corrections.set(`${classId}|${studentId}|${date}`, mark)
-  const now = new Date()
-  const pad = (n: number) => String(n).padStart(2, '0')
-  correctedAt.set(`${classId}|${date}`, `${todayIso()} ${pad(now.getHours())}:${pad(now.getMinutes())}`)
+export function correctMark(
+  classId: string,
+  studentId: string,
+  date: string,
+  mark: 'P' | 'A',
+  by: Actor = currentActor,
+) {
+  record(classId, studentId, date, mark, by, 'Manual Toggle', new Date())
   version++
   listeners.forEach((l) => l())
+}
+
+function record(
+  classId: string,
+  studentId: string,
+  date: string,
+  mark: 'P' | 'A',
+  by: Actor,
+  source: AttendanceAuditEntry['source'],
+  when: Date,
+  /** A class submission has no earlier mark, whatever the sample data says. */
+  fromOverride?: null,
+) {
+  const key = `${classId}|${studentId}|${date}`
+  const wasTaken = correctedAt.has(`${classId}|${date}`) || (date < todayIso() && hash(classId + date) % 9 !== 0)
+  const from =
+    fromOverride === null ? null : (corrections.get(key) ?? (wasTaken ? studentMark(classId, studentId, date) : null))
+  corrections.set(key, mark)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const stamp = `${when.getFullYear()}-${pad(when.getMonth() + 1)}-${pad(when.getDate())} ${pad(when.getHours())}:${pad(when.getMinutes())}`
+  correctedAt.set(`${classId}|${date}`, stamp)
+  auditLog.unshift({
+    id: `att-${++auditId}`,
+    at: when.toISOString(),
+    attDate: date,
+    classId,
+    studentId,
+    from,
+    to: mark,
+    by,
+    source,
+  })
 }
 
 export type ClassRecord =
@@ -58,8 +121,11 @@ export function classRecord(
   const edited = correctedAt.get(`${classId}|${date}`)
   const taken = edited || (date < today ? hash(classId + date) % 9 !== 0 : date === today && classIndex === 0)
   if (!taken) return { kind: 'not-taken' }
-  // Absentees on file, plus a few from the rest of the class (not listed yet).
-  const absent = studentIds.filter((id) => studentMark(classId, id, date) === 'A').length + (hash(date + classId) % 3)
+  // Absentees on file, plus a few from the rest of the class if it has students not listed yet.
+  const unlisted = Math.max(0, classSize - studentIds.length)
+  const absent =
+    studentIds.filter((id) => studentMark(classId, id, date) === 'A').length +
+    Math.min(unlisted, hash(date + classId) % 3)
   return {
     kind: 'submitted',
     present: classSize - absent,
@@ -118,3 +184,22 @@ export function teacherCheckIn(teacherId: string, date: string): CheckIn {
   const time = `0${7 + (h % 2)}:${String(10 + (h % 50)).padStart(2, '0')}`
   return { kind: 'checked-in', time, modifiedAt: `${date} ${time}` }
 }
+
+// Sample history so the Audit Log isn't empty: two corrections by the super admin and one late
+// submission by a class teacher. Applied like real changes, so the registers agree with the log.
+const teacherPriya: Actor = { name: 'Priya Sharma', role: 'Teacher', email: 'priya.sharma@abcpublic.edu' }
+record(
+  '1-C',
+  'ADM2013',
+  '2026-12-15',
+  'P',
+  teacherPriya,
+  'Class Submission',
+  new Date('2026-12-15T15:40:00+05:30'),
+  null,
+)
+// Riya Nair's mark is flipped by mistake, then put back.
+const riyaMark = studentMark('5-A', 'ADM1007', '2026-12-15')
+const flipped = riyaMark === 'P' ? 'A' : 'P'
+record('5-A', 'ADM1007', '2026-12-15', flipped, currentActor, 'Manual Toggle', new Date('2026-12-16T10:04:00+05:30'))
+record('5-A', 'ADM1007', '2026-12-15', riyaMark, currentActor, 'Manual Toggle', new Date('2026-12-16T10:06:00+05:30'))

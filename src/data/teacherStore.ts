@@ -23,7 +23,7 @@ const sampleTeachers: Teacher[] = [
     name: 'Rohit Verma',
     email: 'rohit.verma@abcpublic.edu',
     phone: '9810011001',
-    classIds: ['1-A'],
+    classIds: ['1-B'],
     status: 'active',
   },
   {
@@ -31,7 +31,7 @@ const sampleTeachers: Teacher[] = [
     name: 'Suresh Menon',
     email: 'suresh.menon@abcpublic.edu',
     phone: '9810011002',
-    classIds: ['1-A', '1-B', '5-A'],
+    classIds: ['1-B', '5-A'],
     status: 'active',
   },
   {
@@ -63,7 +63,7 @@ const sampleTeachers: Teacher[] = [
     designation: 'PGT',
     subjects: ['Science'],
   },
-  // Class teachers so every sample class (1-A to 5-E) has someone assigned.
+  // Class teachers for the sample classes; 1-A and 2-B are left unassigned on purpose.
   {
     id: 'priya-sharma',
     name: 'Priya Sharma',
@@ -89,7 +89,7 @@ const sampleTeachers: Teacher[] = [
     name: 'Meera Iyer',
     email: 'meera.iyer@abcpublic.edu',
     phone: '9810011008',
-    classIds: ['2-B', '2-C'],
+    classIds: ['2-C'],
     status: 'active',
     designation: 'PRT',
     subjects: ['Environmental Studies'],

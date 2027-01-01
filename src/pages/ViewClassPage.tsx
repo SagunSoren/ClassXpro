@@ -18,16 +18,12 @@ import { deleteClass, useClasses } from '../data/classStore'
 import { noSchoolReason, useHolidays, useOffDays } from '../data/holidayStore'
 import { todayIso } from '../data/schoolDay'
 import { useSchool } from '../data/schoolStore'
-import { compareRolls, guardianName, useStudents } from '../data/studentStore'
+import { compareRolls, guardianName, indianPhone, useStudents } from '../data/studentStore'
 import { unassignClass, useTeachers } from '../data/teacherStore'
 import { SchoolNotFound } from './SchoolWorkspacePage'
 
 // Built from a screenshot (Figma's API limit was reached), so spacing is scaled
 // from that image rather than read from the design file.
-
-/** "9845011221" → "+91 98450 11221" */
-const indianPhone = (digits: string) =>
-  /^\d{10}$/.test(digits) ? `+91 ${digits.slice(0, 5)} ${digits.slice(5)}` : digits || '—'
 
 /** /schools/:code/workspace/classes/:classId */
 export function ViewClassPage() {
@@ -60,12 +56,12 @@ export function ViewClassPage() {
     const index = classes.indexOf(cls)
     const teacher = teachers.find((t) => t.classIds.includes(cls.id))?.name
     const ids = classStudents.map((s) => s.id)
-    const closedToday = noSchoolReason(today, offDays, holidays)
+    const closedToday = noSchoolReason(today, offDays, holidays, cls)
     const todayRecord = closedToday ? null : classRecord(cls.id, index, cls.students, teacher, today, ids)
     let present = 0
     let total = 0
     for (const d of monthDates(month)) {
-      if (d > today || noSchoolReason(d, offDays, holidays)) continue
+      if (d > today || noSchoolReason(d, offDays, holidays, cls)) continue
       const r = classRecord(cls.id, index, cls.students, teacher, d, ids)
       if (r.kind === 'submitted') {
         present += r.present

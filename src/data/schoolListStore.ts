@@ -26,6 +26,8 @@ export function createSchoolListStore<T extends { id: string }>(sample: T[]) {
     /** The school's list; empty while the school is unknown. */
     useList: (schoolCode: string | undefined) =>
       useSyncExternalStore(subscribe, () => (schoolCode ? listOf(schoolCode) : none)),
+    /** The school's current list, outside React. */
+    list: listOf,
     update,
     add: (schoolCode: string, items: T[]) => update(schoolCode, (list) => [...list, ...items]),
     /** Replace items that share an id with one in `items`, and add the rest. */

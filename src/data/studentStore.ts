@@ -11,6 +11,8 @@ export type Student = {
   roll: string
   status: SchoolStatus
   guardian?: Guardian
+  /** YYYY-MM-DD; unknown for the sample students. */
+  admittedOn?: string
 }
 
 export const childRelations = ['Son', 'Daughter'] as const
@@ -276,6 +278,10 @@ export const upsertStudents = store.upsert
 export const compareRolls = (a: string, b: string) =>
   a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
 
+/** "9845011221" → "+91 98450 11221" */
+export const indianPhone = (digits: string) =>
+  /^\d{10}$/.test(digits) ? `+91 ${digits.slice(0, 5)} ${digits.slice(5)}` : digits || '—'
+
 /** Letters, numbers, spaces, hyphens and slashes; up to 10 characters. */
 export const rollPattern = /^[A-Za-z0-9][A-Za-z0-9 /-]{0,9}$/
 
@@ -313,4 +319,39 @@ export function shiftRolls(schoolCode: string, classId: string, fromRoll: string
       return { ...s, roll: String(Number(s.roll) + 1).padStart(s.roll.length, '0') }
     }),
   )
+}
+
+/** Students who pass this class finish school instead of moving up. */
+export const finalGrade = '12'
+
+/**
+ * Year-end promotion. `moves` maps student id → new class id; students in
+ * `graduating` leave (marked inactive). Moved students keep their roll number if
+ * it is free in the new class, otherwise they go after the highest numeric roll
+ * there. Admission numbers never change.
+ */
+export function runPromotion(schoolCode: string, moves: ReadonlyMap<string, string>, graduating: readonly string[]) {
+  const leaving = new Set(graduating)
+  store.update(schoolCode, (list) => {
+    // Rolls already used in each class by students who aren't moving.
+    const taken = new Map<string, Set<string>>()
+    const usedIn = (classId: string) => taken.get(classId) ?? taken.set(classId, new Set()).get(classId)!
+    for (const s of list) if (!moves.has(s.id) && !leaving.has(s.id)) usedIn(s.classId).add(s.roll.toLowerCase())
+    const changed = new Map<string, Student>()
+    for (const s of [...list].sort((a, b) => compareRolls(a.roll, b.roll))) {
+      if (leaving.has(s.id)) {
+        changed.set(s.id, { ...s, status: 'inactive' })
+        continue
+      }
+      const to = moves.get(s.id)
+      if (!to) continue
+      const used = usedIn(to)
+      let roll = s.roll
+      if (used.has(roll.toLowerCase()))
+        roll = String(Math.max(0, ...[...used].filter((r) => /^\d+$/.test(r)).map(Number)) + 1)
+      used.add(roll.toLowerCase())
+      changed.set(s.id, { ...s, classId: to, roll })
+    }
+    return list.map((s) => changed.get(s.id) ?? s)
+  })
 }
